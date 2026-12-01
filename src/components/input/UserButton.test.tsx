@@ -57,3 +57,23 @@ test('closes the menu after selecting settings', async () => {
 
   expect(screen.queryByRole('menuitem', { name: 'Settings' })).not.toBeInTheDocument();
 });
+
+test('offers light, dark and system themes and saves the choice', async () => {
+  localStorage.clear();
+  const { user } = render(<UserButton />);
+  const button = screen.getByRole('button', { name: 'admin' });
+
+  button.focus();
+  await user.keyboard('{Enter}');
+  screen.getByRole('menuitem', { name: 'Theme' }).focus();
+  await user.keyboard('{ArrowRight}');
+
+  for (const name of ['Light', 'Dark']) {
+    expect(await screen.findByRole('menuitemradio', { name })).toBeInTheDocument();
+  }
+
+  await user.click(screen.getByRole('menuitemradio', { name: 'System' }));
+
+  expect(localStorage.getItem('umami-theme-mode')).toBe('system');
+  localStorage.clear();
+});
