@@ -1,5 +1,5 @@
 'use client';
-import { Column, useTheme } from '@umami/react-zen';
+import { Column } from '@umami/react-zen';
 import { useCallback, useMemo } from 'react';
 import { BarChart } from '@/components/charts/BarChart';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
@@ -14,8 +14,8 @@ import {
 import type { PropertyDataSource } from '@/components/hooks/queries/usePropertyFieldsQuery';
 import { MetricCard } from '@/components/metrics/MetricCard';
 import { MetricsBar } from '@/components/metrics/MetricsBar';
+import { useThemeColors } from '@/lib/chart-colors';
 import { renderDateLabels } from '@/lib/charts';
-import { getThemeColors } from '@/lib/colors';
 import { generateTimeSeries } from '@/lib/date';
 import { formatLongNumber } from '@/lib/format';
 import type { PropertyFilter } from '@/lib/types';
@@ -34,13 +34,12 @@ export function PropertyNumericChart({
   eventName?: string;
 }) {
   const { t, labels } = useMessages();
-  const { theme } = useTheme();
   const { timezone } = useTimezone();
   const {
     dateRange: { startDate, endDate, unit },
   } = useDateRange({ timezone });
   const { locale, dateLocale } = useLocale();
-  const { colors } = useMemo(() => getThemeColors(theme), [theme]);
+  const { colors } = useThemeColors();
 
   const sumQuery = usePropertyNumericSeriesQuery(
     source,

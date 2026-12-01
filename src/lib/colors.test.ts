@@ -71,3 +71,28 @@ describe('getThemeColors', () => {
     expect(result.colors.theme).toMatchObject({ fill: '#191919' });
   });
 });
+
+describe('getThemeColors with live UI colours', () => {
+  test('uses the resolved accent and greys instead of the fixed defaults', () => {
+    const result = getThemeColors('light', {
+      primary: '#ad512e',
+      text: '#78716c',
+      line: '#d6d3d1',
+      fill: '#f5f5f4',
+    });
+
+    expect(result.colors.theme.primary).toBe('#ad512e');
+    expect(result.colors.map.baseColor).toBe('#ad512e');
+    expect(result.colors.chart.views.hoverBorderColor).toBe('rgb(173, 81, 46)');
+    expect(result.colors.chart.visitors.backgroundColor).toBe('rgba(173, 81, 46, 0.6)');
+    expect(result.colors.chart.text).toBe('#78716c');
+    expect(result.colors.chart.line).toBe('#d6d3d1');
+    expect(result.colors.map.fillColor).toBe('#f5f5f4');
+  });
+
+  test('keeps the defaults for colours that could not be resolved', () => {
+    const result = getThemeColors('dark', { primary: '#087d72' });
+
+    expect(result.colors.theme).toMatchObject({ primary: '#087d72', fill: '#191919' });
+  });
+});

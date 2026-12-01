@@ -116,3 +116,48 @@ test('falls back to English labels for languages without translations', () => {
   expect(screen.getByLabelText('Accent color')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Paper' })).toBeInTheDocument();
 });
+
+test('starts on the slate grey tone', () => {
+  render(<AccentSetting />);
+
+  expect(pressed('Slate')).toBe('true');
+  for (const name of ['Gray', 'Zinc', 'Neutral', 'Stone']) {
+    expect(pressed(name)).toBe('false');
+  }
+});
+
+test('choosing a grey tone applies and saves it', async () => {
+  const { user } = render(<AccentSetting />);
+
+  await user.click(screen.getByRole('button', { name: 'Stone' }));
+
+  expect(pressed('Stone')).toBe('true');
+  expect(pressed('Slate')).toBe('false');
+  expect(root.dataset.palette).toBe('stone');
+  expect(localStorage.getItem('zen.palette')).toBe('stone');
+});
+
+test('each grey tone swatch shows its own greys', () => {
+  render(<AccentSetting />);
+
+  const swatch = screen.getByRole('button', { name: 'Zinc' }).querySelector('[data-palette]');
+  expect(swatch).toHaveAttribute('data-palette', 'zinc');
+});
+
+test('reset also returns to the slate grey tone', async () => {
+  const { user } = render(<AccentSetting />);
+  await user.click(screen.getByRole('button', { name: 'Neutral' }));
+
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+  expect(pressed('Slate')).toBe('true');
+  expect(root.dataset.palette).toBe('slate');
+});
+
+test('uses German grey tone labels', () => {
+  render(<AccentSetting />, { locale: 'de-DE', messages: deDE });
+
+  expect(screen.getByText('Grauton')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Stein' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Schiefer' })).toBeInTheDocument();
+});

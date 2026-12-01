@@ -1,13 +1,32 @@
-import { Button, Column, Row } from '@umami/react-zen';
+import { Button, Column, Row, useTheme } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { useMessages } from '@/components/hooks';
-import { type CardStyle, cardStyles, palettes, saveAccent, saveCardStyle } from '@/lib/accent';
+import {
+  type CardStyle,
+  cardStyles,
+  defaultGreyTone,
+  type GreyTone,
+  greyTones,
+  palettes,
+  saveAccent,
+  saveCardStyle,
+  saveGreyTone,
+} from '@/lib/accent';
 import styles from './AccentSetting.module.css';
+
+const greyToneNames: Record<GreyTone, string> = {
+  slate: 'Slate',
+  gray: 'Gray',
+  zinc: 'Zinc',
+  neutral: 'Neutral',
+  stone: 'Stone',
+};
 
 export function AccentSetting() {
   const { t, labels } = useMessages();
   const [color, setColor] = useState('');
   const [style, setStyle] = useState<CardStyle>('gradient');
+  const greyTone = useTheme(state => state.palette);
   useEffect(() => {
     const root = document.documentElement;
     setColor(root.style.getPropertyValue('--dashboard-accent'));
@@ -43,6 +62,22 @@ export function AccentSetting() {
                 }}
               />
               {palette.name}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className={styles.group}>
+        <legend>{label('grey-tone', 'Grey tone')}</legend>
+        <div className={styles.palettes}>
+          {greyTones.map(tone => (
+            <button
+              key={tone}
+              type="button"
+              aria-pressed={greyTone === tone}
+              onClick={() => saveGreyTone(tone)}
+            >
+              <span data-palette={tone} className={`${styles.swatch} ${styles.grey}`} />
+              {label(`grey-${tone}`, greyToneNames[tone])}
             </button>
           ))}
         </div>
@@ -91,6 +126,7 @@ export function AccentSetting() {
           onPress={() => {
             changeColor('');
             changeStyle('gradient');
+            saveGreyTone(defaultGreyTone);
           }}
         >
           {t(labels.reset)}

@@ -1,9 +1,8 @@
-import { useTheme } from '@umami/react-zen';
 import { useCallback, useMemo } from 'react';
 import { BarChart, type BarChartProps } from '@/components/charts/BarChart';
 import { useLocale, useMessages } from '@/components/hooks';
+import { useThemeColors } from '@/lib/chart-colors';
 import { renderDateLabels } from '@/lib/charts';
-import { getThemeColors } from '@/lib/colors';
 import { generateTimeSeries } from '@/lib/date';
 
 export interface PageviewsChartProps extends BarChartProps {
@@ -20,9 +19,8 @@ export interface PageviewsChartProps extends BarChartProps {
 
 export function PageviewsChart({ data, unit, minDate, maxDate, ...props }: PageviewsChartProps) {
   const { t, labels } = useMessages();
-  const { theme } = useTheme();
   const { locale, dateLocale } = useLocale();
-  const { colors } = useMemo(() => getThemeColors(theme), [theme]);
+  const { colors } = useThemeColors();
 
   const chartData: any = useMemo(() => {
     if (!data) return;
