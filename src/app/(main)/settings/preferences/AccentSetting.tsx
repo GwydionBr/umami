@@ -1,34 +1,101 @@
-import { Button, Row } from '@umami/react-zen';
-import { useState } from 'react';
+import { Button, Column, Row } from '@umami/react-zen';
+import { useEffect, useState } from 'react';
 import { useMessages } from '@/components/hooks';
-import { saveAccent } from '@/lib/accent';
+import { type CardStyle, cardStyles, palettes, saveAccent, saveCardStyle } from '@/lib/accent';
+import styles from './AccentSetting.module.css';
 
 export function AccentSetting() {
   const { t, labels } = useMessages();
-  const [color, setColor] = useState(() =>
-    typeof document === 'undefined'
-      ? ''
-      : document.documentElement.style.getPropertyValue('--dashboard-accent'),
-  );
-  const label = t.has('label.accent-color') ? t('label.accent-color') : 'Accent color';
-
-  function change(value: string) {
+  const [color, setColor] = useState('');
+  const [style, setStyle] = useState<CardStyle>('gradient');
+  useEffect(() => {
+    const root = document.documentElement;
+    setColor(root.style.getPropertyValue('--dashboard-accent'));
+    setStyle(cardStyles.find(option => option === root.dataset.cardStyle) ?? 'gradient');
+  }, []);
+  const label = (key: string, fallback: string) =>
+    t.has(`label.${key}`) ? t(`label.${key}`) : fallback;
+  function changeColor(value: string) {
     saveAccent(value);
     setColor(value);
   }
-
+  function changeStyle(value: CardStyle) {
+    saveCardStyle(value);
+    setStyle(value);
+  }
+  const activeColor = color || palettes[0].color;
   return (
-    <Row alignItems="center" gap="3">
-      <label htmlFor="dashboard-accent">{label}</label>
-      <input
-        id="dashboard-accent"
-        type="color"
-        value={color || '#2856bc'}
-        onChange={event => change(event.target.value)}
-      />
-      <Button size="sm" onPress={() => change('')}>
-        {t(labels.reset)}
-      </Button>
-    </Row>
+    <Column gap="3">
+      <fieldset className={styles.group}>
+        <legend>{label('color-palette', 'Color palette')}</legend>
+        <div className={styles.palettes}>
+          {palettes.map(palette => (
+            <button
+              key={palette.name}
+              type="button"
+              aria-pressed={activeColor === palette.color}
+              onClick={() => changeColor(palette.color)}
+            >
+              <span
+                className={styles.swatch}
+                style={{
+                  background: `linear-gradient(110deg, ${palette.color} 58%, ${palette.secondary} 58%)`,
+                }}
+              />
+              {palette.name}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <Row gap="2" alignItems="center">
+        <label htmlFor="dashboard-accent">{label('accent-color', 'Accent color')}</label>
+        <input
+          id="dashboard-accent"
+          type="color"
+          value={activeColor}
+          onChange={event => changeColor(event.target.value)}
+        />
+      </Row>
+      <fieldset className={styles.group}>
+        <legend>{label('card-style', 'Card style')}</legend>
+        <div className={styles.choices}>
+          {cardStyles.map(option => (
+            <button
+              type="button"
+              key={option}
+              aria-pressed={option === style}
+              onClick={() => changeStyle(option)}
+            >
+              {label(
+                `card-${option}`,
+                { gradient: 'Gradient', outline: 'Outline', paper: 'Paper' }[option],
+              )}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div className={`dashboard-card ${styles.preview}`}>
+        <div>
+          <small>{label('card-preview', 'Card preview')}</small>
+          <strong>1.284</strong>
+        </div>
+        <div aria-hidden="true" className={styles.bars}>
+          {[32, 50, 40, 68, 55, 76, 65, 92].map(height => (
+            <i key={height} style={{ height: `${height}%` }} />
+          ))}
+        </div>
+      </div>
+      <Row>
+        <Button
+          size="sm"
+          onPress={() => {
+            changeColor('');
+            changeStyle('gradient');
+          }}
+        >
+          {t(labels.reset)}
+        </Button>
+      </Row>
+    </Column>
   );
 }

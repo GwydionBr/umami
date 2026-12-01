@@ -140,3 +140,29 @@ select:is(:-webkit-autofill, :autofill):focus {
     inset 0 3px 0 color-mix(in srgb, var(--zen-primary) 65%, var(--zen-surface)),
     0 4px 14px color-mix(in srgb, var(--zen-fg) 6%, transparent);
 }
+
+.dashboard-card {
+  --card-secondary: var(--dashboard-secondary, var(--zen-primary));
+  background-image: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--zen-primary) 12%, transparent),
+    transparent 56%,
+    color-mix(in srgb, var(--card-secondary) 10%, transparent)
+  );
+}
+
+[data-card-style="outline"] .dashboard-card {
+  border: 1px solid color-mix(in srgb, var(--zen-primary) 55%, var(--zen-border));
+  border-radius: 8px;
+  background-image: none;
+  box-shadow: inset 4px 0 var(--zen-primary);
+}
+
+[data-card-style="paper"] .dashboard-card {
+  border-radius: 20px;
+  background-image: none;
+  border-color: var(--zen-border);
+  box-shadow:
+    0 2px 3px color-mix(in srgb, var(--zen-fg) 7%, transparent),
+    0 10px 22px -9px color-mix(in srgb, var(--card-secondary) 35%, transparent);
+}

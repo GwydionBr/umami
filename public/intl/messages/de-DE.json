@@ -1,5 +1,11 @@
 {
   "label": {
+    "color-palette": "Farbpalette",
+    "card-style": "Kartenstil",
+    "card-gradient": "Verlauf",
+    "card-outline": "Kontur",
+    "card-paper": "Papier",
+    "card-preview": "Kartenvorschau",
     "accent-color": "Akzentfarbe",
     "12-hour": "12-Stunden",
     "24-hour": "24-Stunden",

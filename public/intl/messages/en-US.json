@@ -1,5 +1,11 @@
 {
   "label": {
+    "color-palette": "Color palette",
+    "card-style": "Card style",
+    "card-gradient": "Gradient",
+    "card-outline": "Outline",
+    "card-paper": "Paper",
+    "card-preview": "Card preview",
     "accent-color": "Accent color",
     "12-hour": "12-hour",
     "24-hour": "24-hour",
