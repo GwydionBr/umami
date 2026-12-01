@@ -112,7 +112,7 @@ export const MetricCard = ({
           )}
         </Row>
       )}
-      <Text size="4xl" weight="bold" wrap="nowrap">
+      <Text className={styles.value} size="4xl" weight="bold" wrap="nowrap">
         <AnimatedDiv title={value?.toString()}>
           {reducedMotion ? formatValue(x) : valueText}
         </AnimatedDiv>

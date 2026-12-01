@@ -2,13 +2,22 @@
   --zen-font-family: var(--font-inter), sans-serif;
 }
 
-/* Preserve the brand accent when Zen applies its light or dark theme tokens. */
 :root,
-[data-theme="light"],
+[data-theme="light"] {
+  --zen-primary: #2856bc;
+  --zen-primary-fg: #fff;
+  --zen-surface: #fff;
+  --zen-surface-raised: #f3f6fb;
+  --zen-border: #d6deea;
+}
+
 [data-theme="dark"],
 .dark {
-  --zen-primary: oklch(62.3% 0.214 259.815);
-  --zen-primary-fg: oklch(98.5% 0 0);
+  --zen-primary: #93b7ff;
+  --zen-primary-fg: #101c32;
+  --zen-surface: #182131;
+  --zen-surface-raised: #111824;
+  --zen-border: #354258;
 }
 
 /* Zen's rem-based typography and spacing assume the browser's default root size. */
