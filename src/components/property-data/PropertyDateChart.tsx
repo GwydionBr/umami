@@ -1,5 +1,5 @@
 'use client';
-import { Column, Grid, Text, useTheme } from '@umami/react-zen';
+import { Column, Grid, Text } from '@umami/react-zen';
 import {
   differenceInCalendarDays,
   format,
@@ -25,8 +25,8 @@ import {
 import type { PropertyDataSource } from '@/components/hooks/queries/usePropertyFieldsQuery';
 import { ListTable } from '@/components/metrics/ListTable';
 import { MetricsBar, useMetricsBarJoined } from '@/components/metrics/MetricsBar';
+import { useThemeColors } from '@/lib/chart-colors';
 import { renderDateLabels } from '@/lib/charts';
-import { getThemeColors } from '@/lib/colors';
 import { CHART_COLORS } from '@/lib/constants';
 import { formatDate, generateTimeSeries } from '@/lib/date';
 import type { EventDataDateSeriesPoint, PropertyFilter } from '@/lib/types';
@@ -112,11 +112,10 @@ export function PropertyDateChart({
   propertyFilters?: PropertyFilter[];
   eventName?: string;
 }) {
-  const { theme } = useTheme();
   const { t, labels } = useMessages();
   const { locale, dateLocale } = useLocale();
   const { timezone } = useTimezone();
-  const { colors } = useMemo(() => getThemeColors(theme), [theme]);
+  const { colors } = useThemeColors();
   const query = usePropertyDateSeriesQuery(
     source,
     websiteId,

@@ -1,10 +1,9 @@
 'use client';
-import { useTheme } from '@umami/react-zen';
 import { memo, useCallback, useMemo, useState } from 'react';
 import { Chart } from '@/components/charts/Chart';
 import { ChartTooltip } from '@/components/charts/ChartTooltip';
+import { useThemeColors } from '@/lib/chart-colors';
 import { renderNumberLabels } from '@/lib/charts';
-import { getThemeColors } from '@/lib/colors';
 import { formatLongNumber } from '@/lib/format';
 
 interface DistributionDatum {
@@ -47,8 +46,7 @@ function DistributionBarChartComponent({
   horizontal = true,
 }: DistributionBarChartProps) {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
-  const { theme } = useTheme();
-  const { colors } = useMemo(() => getThemeColors(theme), [theme]);
+  const { colors } = useThemeColors();
 
   const chartData = useMemo(() => {
     if (datasets?.length && labels?.length) {

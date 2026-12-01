@@ -10,6 +10,17 @@ async function cardRadius(page: Page) {
   return card.evaluate(el => getComputedStyle(el).borderTopLeftRadius);
 }
 
+function rgb(hex: string) {
+  const [r, g, b] = [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16));
+  return { r, g, b };
+}
+
+async function mapStroke(page: Page) {
+  const country = page.locator('path.rsm-geography').first();
+  await expect(country).toBeVisible();
+  return (await country.getAttribute('stroke')) ?? '';
+}
+
 async function chooseTheme(page: Page, palette: string, cardStyle: string) {
   await page.goto('/settings/preferences');
   await page.getByRole('button', { name: palette, exact: true }).click();
@@ -97,6 +108,58 @@ test.describe('Dashboard theme', () => {
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.locator('html')).toHaveAttribute('style', /--dashboard-accent:\s*#087d72/);
+  });
+
+  test('charts take the accent colour, even when it changes on the open dashboard', async ({
+    page,
+  }) => {
+    await chooseTheme(page, 'Terracotta', 'Gradient');
+    await page.goto(`/websites/${websiteId}`);
+
+    await expect.poll(() => mapStroke(page)).toMatch(/^#[0-9a-f]{6}$/);
+    const terracotta = rgb(await mapStroke(page));
+    expect(terracotta.r).toBeGreaterThan(terracotta.b);
+    expect(await mapStroke(page)).not.toBe('#2680eb');
+
+    // The settings dialog lives on /dashboard, so do here what saving an accent does there.
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty('--dashboard-accent', '#087d72');
+      window.dispatchEvent(new Event('umami:appearance'));
+    });
+
+    await expect
+      .poll(async () => {
+        const { r, g } = rgb(await mapStroke(page));
+        return g > r;
+      })
+      .toBe(true);
+  });
+
+  test('applies and keeps the chosen grey tone', async ({ page }) => {
+    const border = () =>
+      page.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.style.color = 'var(--zen-border)';
+        document.body.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      });
+
+    await page.goto('/settings/preferences');
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'slate');
+    const slate = await border();
+
+    await page.getByRole('button', { name: 'Stone', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'stone');
+    await expect.poll(border).not.toBe(slate);
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'stone');
+    await expect(page.getByRole('button', { name: 'Stone', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   for (const mode of ['light', 'dark'] as const) {

@@ -1,12 +1,11 @@
-import { useTheme } from '@umami/react-zen';
 import { format } from 'date-fns';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 import { BarChart } from '@/components/charts/BarChart';
 import type { SearchConsoleRow } from '@/components/hooks';
 import { useLocale } from '@/components/hooks';
+import { useThemeColors } from '@/lib/chart-colors';
 import { renderDateLabels } from '@/lib/charts';
-import { getThemeColors } from '@/lib/colors';
 import { DATE_FUNCTIONS, generateTimeSeries } from '@/lib/date';
 
 type DailyRow = Pick<SearchConsoleRow, 'key' | 'clicks' | 'impressions'>;
@@ -35,9 +34,8 @@ function bucket(rows: DailyRow[], unit: string, metric: 'clicks' | 'impressions'
 
 export function SearchConsoleChart({ rows, minDate, maxDate, unit }: SearchConsoleChartProps) {
   const t = useTranslations('searchConsole');
-  const { theme } = useTheme();
   const { locale, dateLocale } = useLocale();
-  const { colors } = useMemo(() => getThemeColors(theme), [theme]);
+  const { colors } = useThemeColors();
   const chartUnit = unit === 'minute' || unit === 'hour' ? 'day' : unit;
 
   const chartData: any = useMemo(

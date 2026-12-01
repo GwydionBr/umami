@@ -1,10 +1,9 @@
-import { useTheme } from '@umami/react-zen';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { Chart, type ChartProps } from '@/components/charts/Chart';
 import { ChartTooltip } from '@/components/charts/ChartTooltip';
 import { useLocale } from '@/components/hooks';
+import { useThemeColors } from '@/lib/chart-colors';
 import { renderNumberLabels } from '@/lib/charts';
-import { getThemeColors } from '@/lib/colors';
 import { DATE_FORMATS, DATE_FUNCTIONS, formatDate, parseBackendDate } from '@/lib/date';
 import { formatLongCurrency, formatLongNumber } from '@/lib/format';
 
@@ -60,9 +59,8 @@ function BarChartComponent({
   ...props
 }: BarChartProps) {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
-  const { theme } = useTheme();
   const { locale } = useLocale();
-  const { colors } = useMemo(() => getThemeColors(theme), [theme]);
+  const { colors } = useThemeColors();
   // Read through a ref so a new callback doesn't rebuild the chart options.
   const onBarClickRef = useRef(onBarClick);
   onBarClickRef.current = onBarClick;

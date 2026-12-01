@@ -7,17 +7,22 @@
   --zen-primary: oklch(from var(--dashboard-accent, #2856bc) min(l, 0.51) c h);
   --zen-primary-fg: #fff;
   --zen-surface: #fff;
-  --zen-surface-raised: color-mix(in srgb, var(--zen-primary) 5%, #fafbfd);
-  --zen-border: #d6deea;
+  /* Surfaces and borders follow the chosen grey tone (Zen's data-palette). */
+  --zen-surface-raised: color-mix(in srgb, var(--zen-primary) 5%, var(--zen-palette-50));
+  --zen-border: color-mix(in srgb, var(--zen-palette-200), var(--zen-palette-300));
 }
 
 [data-theme="dark"],
 .dark {
   --zen-primary: color-mix(in srgb, var(--dashboard-accent, #3768db) 42%, white);
   --zen-primary-fg: #101c32;
-  --zen-surface: #182131;
-  --zen-surface-raised: color-mix(in srgb, var(--zen-primary) 5%, #101520);
-  --zen-border: #354258;
+  --zen-surface: color-mix(in srgb, var(--zen-palette-800) 70%, var(--zen-palette-900));
+  --zen-surface-raised: color-mix(
+    in srgb,
+    var(--zen-primary) 5%,
+    color-mix(in srgb, var(--zen-palette-900) 60%, var(--zen-palette-950))
+  );
+  --zen-border: var(--zen-palette-700);
 }
 
 /* Zen's rem-based typography and spacing assume the browser's default root size. */

@@ -57,15 +57,21 @@ export function getColor(seed: string, min: number = 0, max: number = 255) {
   return rgb2Hex(r, g, b);
 }
 
-export function getThemeColors(theme: string) {
-  const { primary, text, line, fill } = THEME_COLORS[theme];
-  const primaryColor = colord(THEME_COLORS[theme].primary);
+export interface ThemeColorOverrides {
+  primary?: string;
+  text?: string;
+  line?: string;
+  fill?: string;
+}
+
+export function getThemeColors(theme: string, overrides: ThemeColorOverrides = {}) {
+  const themeColors = { ...THEME_COLORS[theme], ...overrides };
+  const { primary, text, line, fill } = themeColors;
+  const primaryColor = colord(primary);
 
   return {
     colors: {
-      theme: {
-        ...THEME_COLORS[theme],
-      },
+      theme: themeColors,
       chart: {
         text,
         line,

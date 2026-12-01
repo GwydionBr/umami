@@ -1,6 +1,17 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
-import { cardStyles, palettes, restoreAccent, saveAccent, saveCardStyle } from './accent';
+import { PALETTES } from '@umami/react-zen';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  cardStyles,
+  defaultGreyTone,
+  type GreyTone,
+  greyTones,
+  palettes,
+  restoreAccent,
+  saveAccent,
+  saveCardStyle,
+  saveGreyTone,
+} from './accent';
 
 const root = document.documentElement;
 
@@ -87,4 +98,44 @@ it('defines palettes with unique names and valid colours', () => {
     expect(palette.color).toMatch(hex);
     expect(palette.secondary).toMatch(hex);
   }
+});
+
+describe('grey tones', () => {
+  it('starts on slate when no grey tone is saved', () => {
+    localStorage.clear();
+    restoreAccent();
+    expect(root.dataset.palette).toBe('slate');
+    expect(localStorage.getItem('zen.palette')).toBe('slate');
+  });
+
+  it.each(greyTones)('keeps a saved %s grey tone', tone => {
+    saveGreyTone(tone);
+    restoreAccent();
+    expect(root.dataset.palette).toBe(tone);
+    expect(localStorage.getItem('zen.palette')).toBe(tone);
+  });
+
+  it('replaces an unknown stored grey tone with the default', () => {
+    localStorage.setItem('zen.palette', 'purple');
+    restoreAccent();
+    expect(root.dataset.palette).toBe(defaultGreyTone);
+  });
+
+  it('ignores an unknown grey tone', () => {
+    saveGreyTone('stone');
+    saveGreyTone('purple' as GreyTone);
+    expect(root.dataset.palette).toBe('stone');
+  });
+
+  it('offers every Zen grey scale', () => {
+    expect([...greyTones].sort()).toEqual([...PALETTES].sort());
+  });
+});
+
+it('tells the charts when the accent colour changes', () => {
+  const listener = vi.fn();
+  window.addEventListener('umami:appearance', listener);
+  saveAccent(palettes[3].color);
+  window.removeEventListener('umami:appearance', listener);
+  expect(listener).toHaveBeenCalled();
 });

@@ -1,3 +1,5 @@
+import { type Palette, useTheme } from '@umami/react-zen';
+import { notifyAppearanceChange } from './chart-colors';
 import { getItem, removeItem, setItem } from './storage';
 
 const key = 'umami-accent-color';
@@ -10,11 +12,13 @@ export function applyAccent(value: unknown) {
   const palette = palettes.find(option => option.color === (color || palettes[0].color));
   if (palette) root.style.setProperty('--dashboard-secondary', palette.secondary);
   else root.style.removeProperty('--dashboard-secondary');
+  notifyAppearanceChange();
   return color;
 }
 
 export function restoreAccent() {
   applyCardStyle(getItem('umami-card-style'));
+  restoreGreyTone();
   return applyAccent(getItem(key));
 }
 
@@ -44,4 +48,21 @@ function applyCardStyle(value: unknown): CardStyle {
 
 export function saveCardStyle(style: CardStyle) {
   setItem('umami-card-style', applyCardStyle(style));
+}
+
+/** Zen's grey scales. Slate is the default because the dashboard's blue-grey look was built on it. */
+export const greyTones = ['slate', 'gray', 'zinc', 'neutral', 'stone'] as const satisfies Palette[];
+export type GreyTone = (typeof greyTones)[number];
+export const defaultGreyTone: GreyTone = 'slate';
+// Zen stores the palette under this key and applies it before the first paint.
+const greyToneKey = 'zen.palette';
+
+function restoreGreyTone() {
+  const stored = localStorage.getItem(greyToneKey);
+  if (!greyTones.includes(stored as GreyTone)) saveGreyTone(defaultGreyTone);
+}
+
+export function saveGreyTone(tone: GreyTone) {
+  if (!greyTones.includes(tone)) return;
+  useTheme.getState().setPalette(tone);
 }

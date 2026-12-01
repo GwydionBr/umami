@@ -1,10 +1,9 @@
-import { Button, Column, Text, Tooltip, TooltipTrigger, useTheme } from '@umami/react-zen';
+import { Button, Column, Text, Tooltip, TooltipTrigger } from '@umami/react-zen';
 import { isSameDay } from 'date-fns';
-import { useMemo } from 'react';
 import { IconLabel } from '@/components/common/IconLabel';
 import { useLocale, useMessages } from '@/components/hooks';
 import { Maximize } from '@/components/icons';
-import { getThemeColors } from '@/lib/colors';
+import { useThemeColors } from '@/lib/chart-colors';
 import { formatDate } from '@/lib/date';
 import styles from './ChartAnnotationMarkers.module.css';
 
@@ -39,10 +38,9 @@ export function ChartAnnotationMarkers({
   onClick?: (annotations: ChartAnnotation[]) => void;
   onMoreClick?: (annotations: ChartAnnotation[]) => void;
 }) {
-  const { theme } = useTheme();
   const { locale } = useLocale();
   const { t, labels } = useMessages();
-  const { colors } = useMemo(() => getThemeColors(theme), [theme]);
+  const { colors } = useThemeColors();
 
   return (
     <>

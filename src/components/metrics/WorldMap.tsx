@@ -8,7 +8,7 @@ import {
   useMessages,
   useWebsiteMetricsQuery,
 } from '@/components/hooks';
-import { getThemeColors } from '@/lib/colors';
+import { useThemeColors } from '@/lib/chart-colors';
 import { ISO_COUNTRIES, MAP_FILE } from '@/lib/constants';
 import { percentFilter } from '@/lib/filters';
 import { formatLongNumber } from '@/lib/format';
@@ -22,7 +22,7 @@ export interface WorldMapProps extends ColumnProps {
 export function WorldMap({ websiteId, data, ...props }: WorldMapProps) {
   const [tooltip, setTooltipPopup] = useState();
   const { theme } = useTheme();
-  const { colors } = getThemeColors(theme);
+  const { colors } = useThemeColors();
   const { locale } = useLocale();
   const { t, labels } = useMessages();
   const { countryNames } = useCountryNames(locale);
