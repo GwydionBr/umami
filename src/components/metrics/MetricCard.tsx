@@ -73,13 +73,14 @@ export const MetricCard = ({
 
   return (
     <Column
-      className={
-        onClick
-          ? [styles.clickable, bordered && styles.bordered, selected && styles.selected]
-              .filter(Boolean)
-              .join(' ')
-          : undefined
-      }
+      className={[
+        bordered && 'dashboard-card',
+        onClick && styles.clickable,
+        bordered && styles.bordered,
+        selected && styles.selected,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       aria-pressed={onClick ? selected : undefined}
@@ -112,7 +113,7 @@ export const MetricCard = ({
           )}
         </Row>
       )}
-      <Text size="4xl" weight="bold" wrap="nowrap">
+      <Text className={styles.value} size="4xl" weight="bold" wrap="nowrap">
         <AnimatedDiv title={value?.toString()}>
           {reducedMotion ? formatValue(x) : valueText}
         </AnimatedDiv>

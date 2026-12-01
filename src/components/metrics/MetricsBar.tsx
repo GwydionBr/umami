@@ -18,7 +18,13 @@ export interface MetricsBarProps extends GridProps {
 export function MetricsBar({ joined = true, children, ...props }: MetricsBarProps) {
   if (joined) {
     return (
-      <Box border borderRadius backgroundColor="surface" overflow="hidden">
+      <Box
+        className="dashboard-card"
+        border
+        borderRadius
+        backgroundColor="surface"
+        overflow="hidden"
+      >
         <Grid columns="repeat(auto-fit, minmax(160px, 1fr))" className={styles.joined} {...props}>
           <MetricsBarJoinedContext.Provider value={true}>
             {children}

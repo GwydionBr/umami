@@ -1,5 +1,6 @@
 import { Column, Label } from '@umami/react-zen';
 import { useLoginQuery, useMessages } from '@/components/hooks';
+import { AccentSetting } from './AccentSetting';
 import { DateRangeSetting } from './DateRangeSetting';
 import { LanguageSetting } from './LanguageSetting';
 import { ThemeSetting } from './ThemeSetting';
@@ -17,6 +18,7 @@ export function PreferenceSettings() {
 
   return (
     <Column gap="6">
+      <AccentSetting />
       <Column gap="1">
         <Label>{t(labels.defaultDateRange)}</Label>
         <DateRangeSetting />

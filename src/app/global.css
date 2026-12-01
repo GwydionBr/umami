@@ -2,13 +2,22 @@
   --zen-font-family: var(--font-inter), sans-serif;
 }
 
-/* Preserve the brand accent when Zen applies its light or dark theme tokens. */
 :root,
-[data-theme="light"],
+[data-theme="light"] {
+  --zen-primary: oklch(from var(--dashboard-accent, #2856bc) min(l, 0.51) c h);
+  --zen-primary-fg: #fff;
+  --zen-surface: #fff;
+  --zen-surface-raised: color-mix(in srgb, var(--zen-primary) 5%, #fafbfd);
+  --zen-border: #d6deea;
+}
+
 [data-theme="dark"],
 .dark {
-  --zen-primary: oklch(62.3% 0.214 259.815);
-  --zen-primary-fg: oklch(98.5% 0 0);
+  --zen-primary: color-mix(in srgb, var(--dashboard-accent, #3768db) 42%, white);
+  --zen-primary-fg: #101c32;
+  --zen-surface: #182131;
+  --zen-surface-raised: color-mix(in srgb, var(--zen-primary) 5%, #101520);
+  --zen-border: #354258;
 }
 
 /* Zen's rem-based typography and spacing assume the browser's default root size. */
@@ -117,4 +126,35 @@ select:is(:-webkit-autofill, :autofill):focus {
     margin: 0 4px;
     font-size: 12px;
   }
+}
+
+.dashboard-card {
+  --card-secondary: var(--dashboard-secondary, var(--zen-primary));
+  border-radius: 16px;
+  border-color: color-mix(in srgb, var(--zen-primary) 18%, var(--zen-border));
+  box-shadow:
+    inset 0 3px 0 color-mix(in srgb, var(--zen-primary) 65%, var(--zen-surface)),
+    0 4px 14px color-mix(in srgb, var(--zen-fg) 6%, transparent);
+  background-image: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--zen-primary) 12%, transparent),
+    transparent 56%,
+    color-mix(in srgb, var(--card-secondary) 10%, transparent)
+  );
+}
+
+[data-card-style="outline"] .dashboard-card {
+  border: 1px solid color-mix(in srgb, var(--zen-primary) 55%, var(--zen-border));
+  border-radius: 8px;
+  background-image: none;
+  box-shadow: inset 4px 0 var(--zen-primary);
+}
+
+[data-card-style="paper"] .dashboard-card {
+  border-radius: 20px;
+  background-image: none;
+  border-color: var(--zen-border);
+  box-shadow:
+    0 2px 3px color-mix(in srgb, var(--zen-fg) 7%, transparent),
+    0 10px 22px -9px color-mix(in srgb, var(--card-secondary) 35%, transparent);
 }
