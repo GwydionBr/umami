@@ -12,9 +12,9 @@ import {
   Text,
   Tooltip,
   TooltipTrigger,
-  useTheme,
 } from '@umami/react-zen';
 import { useRouter } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { useConfig, useLocale, useLoginQuery, useMessages, useMobile } from '@/components/hooks';
 import {
   BookText,
@@ -23,6 +23,7 @@ import {
   LifeBuoy,
   LockKeyhole,
   LogOut,
+  Monitor,
   Moon,
   Settings,
   Sun,
@@ -31,6 +32,7 @@ import {
 } from '@/components/icons';
 import { DOCS_URL } from '@/lib/constants';
 import { languages } from '@/lib/lang';
+import { type ThemeMode, useThemeMode } from '@/lib/theme-mode';
 
 export interface UserButtonProps {
   showText?: boolean;
@@ -42,7 +44,7 @@ export function UserButton({ showText = true, onClose }: UserButtonProps) {
   const { cloudMode } = useConfig();
   const { t, labels } = useMessages();
   const { locale, saveLocale } = useLocale();
-  const { theme, setTheme } = useTheme();
+  const { mode, setThemeMode } = useThemeMode();
   const { isMobile } = useMobile();
   const router = useRouter();
 
@@ -67,10 +69,16 @@ export function UserButton({ showText = true, onClose }: UserButtonProps) {
     onClose?.();
   };
 
-  const handleSelectTheme = (key: 'light' | 'dark') => {
-    setTheme(key);
+  const handleSelectTheme = (key: ThemeMode) => {
+    setThemeMode(key);
     onClose?.();
   };
+
+  const themeItems: { id: ThemeMode; label: string; icon: ReactNode }[] = [
+    { id: 'light', label: 'Light', icon: <Sun /> },
+    { id: 'dark', label: 'Dark', icon: <Moon /> },
+    { id: 'system', label: 'System', icon: <Monitor /> },
+  ];
 
   const languageItems = Object.keys(languages).map(key => ({
     value: key,
@@ -198,19 +206,13 @@ export function UserButton({ showText = true, onClose }: UserButtonProps) {
                 align={isMobile ? 'start' : 'end'}
                 isNonModal
               >
-                <Menu selectionMode="single" selectedKeys={new Set([theme])}>
-                  <MenuItem id="light" onAction={() => handleSelectTheme('light')}>
-                    <Icon>
-                      <Sun />
-                    </Icon>
-                    <Text weight={theme === 'light' ? 'bold' : undefined}>Light</Text>
-                  </MenuItem>
-                  <MenuItem id="dark" onAction={() => handleSelectTheme('dark')}>
-                    <Icon>
-                      <Moon />
-                    </Icon>
-                    <Text weight={theme === 'dark' ? 'bold' : undefined}>Dark</Text>
-                  </MenuItem>
+                <Menu selectionMode="single" selectedKeys={new Set([mode])}>
+                  {themeItems.map(({ id, label, icon }) => (
+                    <MenuItem key={id} id={id} onAction={() => handleSelectTheme(id)}>
+                      <Icon>{icon}</Icon>
+                      <Text weight={mode === id ? 'bold' : undefined}>{label}</Text>
+                    </MenuItem>
+                  ))}
                 </Menu>
               </Popover>
             </SubmenuTrigger>
