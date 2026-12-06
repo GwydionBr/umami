@@ -96,3 +96,26 @@ describe('getThemeColors with live UI colours', () => {
     expect(result.colors.theme).toMatchObject({ primary: '#087d72', fill: '#191919' });
   });
 });
+
+describe('getThemeColors comparison colours', () => {
+  test('previous-period series use the palette secondary colour', () => {
+    const result = getThemeColors('light', { primary: '#2856bc', secondary: '#20a4ad' });
+
+    expect(result.colors.chart.compare.visitors.borderColor).toBe('rgb(32, 164, 173)');
+    expect(result.colors.chart.compare.views.borderColor).toBe('rgba(32, 164, 173, 0.6)');
+  });
+
+  test('without a secondary colour they still differ from the accent', () => {
+    const result = getThemeColors('light', { primary: '#2856bc' });
+
+    expect(result.colors.chart.compare.visitors.borderColor).not.toBe(
+      result.colors.chart.visitors.hoverBorderColor,
+    );
+  });
+
+  test('gridlines are a lighter version of the line colour', () => {
+    const result = getThemeColors('light', { line: '#d6deea' });
+
+    expect(result.colors.chart.grid).toBe('rgba(214, 222, 234, 0.5)');
+  });
+});

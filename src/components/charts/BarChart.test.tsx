@@ -75,3 +75,15 @@ test('leaves charts without a click handler unclickable', () => {
   expect(chartProps.current.chartOptions.onClick).toBeUndefined();
   expect(chartProps.current.chartOptions.onHover).toBeUndefined();
 });
+
+test('rounds bar tops unless the bars are stacked', () => {
+  const { rerender } = render(
+    <BarChart unit="day" minDate={new Date(2026, 0, 1)} maxDate={new Date(2026, 0, 7)} />,
+  );
+  expect(chartProps.current.chartOptions.elements.bar.borderRadius).toBeGreaterThan(0);
+
+  rerender(
+    <BarChart unit="day" stacked minDate={new Date(2026, 0, 1)} maxDate={new Date(2026, 0, 7)} />,
+  );
+  expect(chartProps.current.chartOptions.elements.bar.borderRadius).toBe(0);
+});

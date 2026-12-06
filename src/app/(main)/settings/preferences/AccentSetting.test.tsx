@@ -161,3 +161,66 @@ test('uses German grey tone labels', () => {
   expect(screen.getByRole('button', { name: 'Stein' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Schiefer' })).toBeInTheDocument();
 });
+
+test('offers the glass card style', async () => {
+  const { user } = render(<AccentSetting />);
+
+  await user.click(screen.getByRole('button', { name: 'Glass' }));
+
+  expect(pressed('Glass')).toBe('true');
+  expect(root.dataset.cardStyle).toBe('glass');
+  expect(stored('umami-card-style')).toBe('glass');
+});
+
+test('starts with automatic corners, leaving the radius to the card style', () => {
+  render(<AccentSetting />);
+
+  expect(pressed('Auto')).toBe('true');
+  expect(root.dataset.cardRadius).toBeUndefined();
+});
+
+test('choosing corners applies and saves them', async () => {
+  const { user } = render(<AccentSetting />);
+
+  await user.click(screen.getByRole('button', { name: 'Round' }));
+
+  expect(pressed('Round')).toBe('true');
+  expect(pressed('Auto')).toBe('false');
+  expect(root.dataset.cardRadius).toBe('round');
+  expect(stored('umami-card-radius')).toBe('round');
+});
+
+test('restores saved corners and shows them when it opens', () => {
+  localStorage.setItem('umami-card-radius', JSON.stringify('sharp'));
+  restoreAccent();
+  render(<AccentSetting />);
+
+  expect(root.dataset.cardRadius).toBe('sharp');
+  expect(pressed('Sharp')).toBe('true');
+});
+
+test('ignores an unknown saved radius', () => {
+  localStorage.setItem('umami-card-radius', JSON.stringify('blob'));
+  restoreAccent();
+
+  expect(root.dataset.cardRadius).toBeUndefined();
+});
+
+test('reset returns to automatic corners', async () => {
+  const { user } = render(<AccentSetting />);
+  await user.click(screen.getByRole('button', { name: 'Soft' }));
+
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+  expect(pressed('Auto')).toBe('true');
+  expect(root.dataset.cardRadius).toBeUndefined();
+  expect(localStorage.getItem('umami-card-radius')).toBeNull();
+});
+
+test('uses German labels for corners and glass', () => {
+  render(<AccentSetting />, { locale: 'de-DE', messages: deDE });
+
+  expect(screen.getByText('Ecken')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Rund' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Glas' })).toBeInTheDocument();
+});

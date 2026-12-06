@@ -2,13 +2,17 @@ import { Button, Column, Row, useTheme } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { useMessages } from '@/components/hooks';
 import {
+  type CardRadius,
   type CardStyle,
+  cardRadii,
   cardStyles,
   defaultGreyTone,
   type GreyTone,
+  getCardRadius,
   greyTones,
   palettes,
   saveAccent,
+  saveCardRadius,
   saveCardStyle,
   saveGreyTone,
 } from '@/lib/accent';
@@ -26,11 +30,13 @@ export function AccentSetting() {
   const { t, labels } = useMessages();
   const [color, setColor] = useState('');
   const [style, setStyle] = useState<CardStyle>('gradient');
+  const [radius, setRadius] = useState<CardRadius>('auto');
   const greyTone = useTheme(state => state.palette);
   useEffect(() => {
     const root = document.documentElement;
     setColor(root.style.getPropertyValue('--dashboard-accent'));
     setStyle(cardStyles.find(option => option === root.dataset.cardStyle) ?? 'gradient');
+    setRadius(getCardRadius());
   }, []);
   const label = (key: string, fallback: string) =>
     t.has(`label.${key}`) ? t(`label.${key}`) : fallback;
@@ -41,6 +47,10 @@ export function AccentSetting() {
   function changeStyle(value: CardStyle) {
     saveCardStyle(value);
     setStyle(value);
+  }
+  function changeRadius(value: CardRadius) {
+    saveCardRadius(value);
+    setRadius(value);
   }
   const activeColor = color || palettes[0].color;
   return (
@@ -103,7 +113,27 @@ export function AccentSetting() {
             >
               {label(
                 `card-${option}`,
-                { gradient: 'Gradient', outline: 'Outline', paper: 'Paper' }[option],
+                { gradient: 'Gradient', outline: 'Outline', paper: 'Paper', glass: 'Glass' }[
+                  option
+                ],
+              )}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className={styles.group}>
+        <legend>{label('card-corners', 'Corners')}</legend>
+        <div className={styles.choices}>
+          {cardRadii.map(option => (
+            <button
+              type="button"
+              key={option}
+              aria-pressed={option === radius}
+              onClick={() => changeRadius(option)}
+            >
+              {label(
+                `corners-${option}`,
+                { auto: 'Auto', sharp: 'Sharp', soft: 'Soft', round: 'Round' }[option],
               )}
             </button>
           ))}
@@ -126,6 +156,7 @@ export function AccentSetting() {
           onPress={() => {
             changeColor('');
             changeStyle('gradient');
+            changeRadius('auto');
             saveGreyTone(defaultGreyTone);
           }}
         >

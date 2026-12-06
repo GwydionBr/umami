@@ -1,11 +1,12 @@
 import { Column, Grid, Row, Text } from '@umami/react-zen';
 import { useSpring, useTransform } from 'motion/react';
-import { type ReactNode, useEffect } from 'react';
+import { type CSSProperties, type ReactNode, useEffect } from 'react';
 import { List, type RowComponentProps } from 'react-window';
 import { AnimatedDiv } from '@/components/common/AnimatedDiv';
 import { Empty } from '@/components/common/Empty';
 import { useMessages, useMobile } from '@/components/hooks';
 import { useReducedMotion } from '@/components/hooks/useReducedMotion';
+import { clamp } from '@/lib/colors';
 import { formatLongNumber } from '@/lib/format';
 
 const ITEM_SIZE = 30;
@@ -133,7 +134,8 @@ const AnimatedRow = ({
       alignItems="center"
       borderRadius
       gap
-      hover={{ backgroundColor: 'surface-sunken' }}
+      className="list-table-row"
+      style={{ '--row-share': `${clamp(Number(percent) || 0, 0, 100)}%` } as CSSProperties}
     >
       <Row alignItems="center">
         <Text truncate={true} style={{ maxWidth: isPhone ? '200px' : '400px' }}>

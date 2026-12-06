@@ -135,7 +135,7 @@ select:is(:-webkit-autofill, :autofill):focus {
 
 .dashboard-card {
   --card-secondary: var(--dashboard-secondary, var(--zen-primary));
-  border-radius: 16px;
+  border-radius: var(--dashboard-radius, 16px);
   border-color: color-mix(in srgb, var(--zen-primary) 18%, var(--zen-border));
   box-shadow:
     inset 0 3px 0 color-mix(in srgb, var(--zen-primary) 65%, var(--zen-surface)),
@@ -150,16 +150,125 @@ select:is(:-webkit-autofill, :autofill):focus {
 
 [data-card-style="outline"] .dashboard-card {
   border: 1px solid color-mix(in srgb, var(--zen-primary) 55%, var(--zen-border));
-  border-radius: 8px;
+  border-radius: var(--dashboard-radius, 8px);
   background-image: none;
   box-shadow: inset 4px 0 var(--zen-primary);
 }
 
 [data-card-style="paper"] .dashboard-card {
-  border-radius: 20px;
+  border-radius: var(--dashboard-radius, 20px);
   background-image: none;
   border-color: var(--zen-border);
   box-shadow:
     0 2px 3px color-mix(in srgb, var(--zen-fg) 7%, transparent),
     0 10px 22px -9px color-mix(in srgb, var(--card-secondary) 35%, transparent);
+}
+
+/* Corner radius chosen in the preferences; without one each card style keeps its own. */
+[data-card-radius="sharp"] {
+  --dashboard-radius: 6px;
+}
+
+[data-card-radius="soft"] {
+  --dashboard-radius: 12px;
+}
+
+[data-card-radius="round"] {
+  --dashboard-radius: 22px;
+}
+
+/* Glass: translucent cards over a soft wash of the accent and secondary colours. */
+html[data-card-style="glass"],
+html[data-card-style="glass"] body {
+  background-image:
+    radial-gradient(
+      60rem 40rem at 100% -10%,
+      color-mix(in srgb, var(--zen-primary) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50rem 36rem at -10% 110%,
+      color-mix(in srgb, var(--dashboard-secondary, var(--zen-primary)) 18%, transparent),
+      transparent 70%
+    );
+  background-attachment: fixed;
+}
+
+[data-card-style="glass"] .dashboard-card {
+  border-radius: var(--dashboard-radius, 18px);
+  border: 1px solid color-mix(in srgb, var(--zen-fg) 9%, transparent);
+  background-color: color-mix(in srgb, var(--zen-surface) 58%, transparent);
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, white 14%, transparent),
+    transparent 45%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 30%, transparent),
+    0 8px 28px -12px color-mix(in srgb, var(--zen-fg) 22%, transparent);
+}
+
+[data-theme="dark"][data-card-style="glass"] .dashboard-card,
+.dark[data-card-style="glass"] .dashboard-card {
+  background-color: color-mix(in srgb, var(--zen-surface) 48%, transparent);
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, white 6%, transparent),
+    transparent 45%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 9%, transparent),
+    0 10px 30px -12px rgb(0 0 0 / 55%);
+}
+
+/* List rows show their share as a faint accent bar and tint on hover. */
+.list-table-row {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--zen-primary) 9%, transparent),
+    color-mix(in srgb, var(--zen-primary) 9%, transparent)
+  );
+  background-size: var(--row-share, 0%) 100%;
+  background-repeat: no-repeat;
+  transition:
+    background-size 0.6s ease,
+    background-color 0.15s ease;
+}
+
+.list-table-row:hover {
+  background-color: color-mix(in srgb, var(--zen-primary) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-table-row {
+    transition: none;
+  }
+}
+
+/* Chart tooltip: a small floating card that follows the theme. */
+.chart-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  min-width: 140px;
+  border: 1px solid var(--zen-border);
+  border-radius: min(var(--dashboard-radius, 12px), 14px);
+  color: var(--zen-fg);
+  background-color: color-mix(in srgb, var(--zen-surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--zen-fg) 30%, transparent);
+  font-size: 12.25px;
+  line-height: 17.5px;
+}
+
+.chart-tooltip-title {
+  color: var(--zen-fg-muted);
+}
+
+.chart-tooltip-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

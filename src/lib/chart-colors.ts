@@ -7,7 +7,7 @@ import { getThemeColors, type ThemeColorOverrides } from '@/lib/colors';
 export const APPEARANCE_EVENT = 'umami:appearance';
 
 // Chart.js draws on a canvas and can't read CSS variables, so charts get the resolved colours.
-const sources: Record<keyof ThemeColorOverrides, string> = {
+const sources: Record<Exclude<keyof ThemeColorOverrides, 'secondary'>, string> = {
   primary: 'var(--zen-primary)',
   text: 'var(--zen-fg-muted)',
   line: 'var(--zen-border)',
@@ -62,7 +62,52 @@ export function readChartColors(): ThemeColorOverrides {
   }
 
   probe.remove();
+
+  const secondary = readSecondary();
+  if (secondary) colors.secondary = secondary;
+
   return colors;
+}
+
+/** The palette's second colour, lifted in dark mode the way the accent is. */
+function readSecondary(): string | undefined {
+  const root = document.documentElement;
+  const value = root.style.getPropertyValue('--dashboard-secondary').trim();
+  if (!value || !colord(value).isValid()) return undefined;
+  const isDark = root.dataset.theme === 'dark' || root.classList.contains('dark');
+  return isDark ? colord(value).lighten(0.1).toHex() : colord(value).toHex();
+}
+
+const gradientCache = new WeakMap<object, Map<string, CanvasGradient>>();
+
+/**
+ * A Chart.js background that fades from `color` at the top of the chart to a lighter tint
+ * at the bottom. Falls back to the plain colour until the chart has been laid out.
+ */
+export function verticalFill(color: string, fade = 0.35) {
+  return (context: { chart?: any }) => {
+    const chart = context?.chart;
+    const area = chart?.chartArea;
+    const ctx = chart?.ctx;
+    if (!area || typeof ctx?.createLinearGradient !== 'function') return color;
+
+    let cache = gradientCache.get(chart);
+    if (!cache) {
+      cache = new Map();
+      gradientCache.set(chart, cache);
+    }
+    const key = `${color}|${area.top}|${area.bottom}`;
+    let gradient = cache.get(key);
+    if (!gradient) {
+      if (cache.size > 24) cache.clear();
+      const base = colord(color);
+      gradient = ctx.createLinearGradient(0, area.bottom, 0, area.top) as CanvasGradient;
+      gradient.addColorStop(0, base.alpha(base.alpha() * fade).toRgbString());
+      gradient.addColorStop(1, color);
+      cache.set(key, gradient);
+    }
+    return gradient;
+  };
 }
 
 export function notifyAppearanceChange() {
