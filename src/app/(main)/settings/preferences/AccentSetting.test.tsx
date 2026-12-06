@@ -1,6 +1,6 @@
 import { fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { palettes, restoreAccent, saveAccent, saveCardStyle } from '@/lib/accent';
+import { palettes, presets, restoreAccent, saveAccent, saveCardStyle } from '@/lib/accent';
 import { render, screen } from '@/test/render';
 import deDE from '../../../../../public/intl/messages/de-DE.json';
 import frFR from '../../../../../public/intl/messages/fr-FR.json';
@@ -223,4 +223,87 @@ test('uses German labels for corners and glass', () => {
   expect(screen.getByText('Ecken')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Rund' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Glas' })).toBeInTheDocument();
+});
+
+test('a preset sets palette, grey tone, card style and corners at once', async () => {
+  const { user } = render(<AccentSetting />);
+  const aurora = presets[1];
+  expect(aurora.name).toBe('Aurora');
+
+  await user.click(screen.getByRole('button', { name: 'Aurora' }));
+
+  expect(pressed('Aurora')).toBe('true');
+  expect(pressed('Classic')).toBe('false');
+  expect(accent()).toBe(aurora.color);
+  expect(root.dataset.palette).toBe(aurora.greyTone);
+  expect(root.dataset.cardStyle).toBe(aurora.cardStyle);
+  expect(root.dataset.cardRadius).toBe(aurora.cardRadius);
+  expect(pressed('Studio')).toBe('true');
+  expect(pressed('Glass')).toBe('true');
+  expect(pressed('Round')).toBe('true');
+});
+
+test('the default look counts as the Classic preset', () => {
+  render(<AccentSetting />);
+
+  expect(pressed('Classic')).toBe('true');
+});
+
+test('changing one part of a preset leaves no preset selected', async () => {
+  const { user } = render(<AccentSetting />);
+  await user.click(screen.getByRole('button', { name: 'Minimal' }));
+
+  await user.click(screen.getByRole('button', { name: 'Soft' }));
+
+  for (const option of presets) {
+    expect(pressed(option.name)).toBe('false');
+  }
+});
+
+test('reopening the settings shows the saved preset', async () => {
+  const { user, unmount } = render(<AccentSetting />);
+  await user.click(screen.getByRole('button', { name: 'Sunset' }));
+  unmount();
+
+  restoreAccent();
+  render(<AccentSetting />);
+
+  expect(pressed('Sunset')).toBe('true');
+});
+
+test('animations are on by default and can be switched off and back', async () => {
+  const { user } = render(<AccentSetting />);
+  expect(pressed('On')).toBe('true');
+  expect(root.dataset.motion).toBeUndefined();
+
+  await user.click(screen.getByRole('button', { name: 'Off' }));
+
+  expect(pressed('Off')).toBe('true');
+  expect(root.dataset.motion).toBe('off');
+  expect(stored('umami-motion')).toBe('off');
+
+  await user.click(screen.getByRole('button', { name: 'On' }));
+
+  expect(root.dataset.motion).toBeUndefined();
+  expect(localStorage.getItem('umami-motion')).toBeNull();
+});
+
+test('restores switched-off animations and reset turns them back on', async () => {
+  localStorage.setItem('umami-motion', JSON.stringify('off'));
+  restoreAccent();
+  const { user } = render(<AccentSetting />);
+  expect(pressed('Off')).toBe('true');
+
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+  expect(pressed('On')).toBe('true');
+  expect(root.dataset.motion).toBeUndefined();
+});
+
+test('uses German preset and animation labels', () => {
+  render(<AccentSetting />, { locale: 'de-DE', messages: deDE });
+
+  expect(screen.getByText('Vorlagen')).toBeInTheDocument();
+  expect(screen.getByText('Animationen')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Aus' })).toBeInTheDocument();
 });

@@ -1,5 +1,9 @@
 {
   "label": {
+    "theme-presets": "Presets",
+    "motion": "Animations",
+    "motion-auto": "On",
+    "motion-off": "Off",
     "color-palette": "Color palette",
     "card-style": "Card style",
     "card-gradient": "Gradient",

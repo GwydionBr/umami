@@ -19,6 +19,7 @@ export function applyAccent(value: unknown) {
 export function restoreAccent() {
   applyCardStyle(getItem('umami-card-style'));
   applyCardRadius(getItem(radiusKey));
+  applyMotion(getItem(motionKey));
   restoreGreyTone();
   return applyAccent(getItem(key));
 }
@@ -89,4 +90,83 @@ function restoreGreyTone() {
 export function saveGreyTone(tone: GreyTone) {
   if (!greyTones.includes(tone)) return;
   useTheme.getState().setPalette(tone);
+}
+
+/** Animations: `auto` follows the system's reduced-motion setting, `off` stops them everywhere. */
+export const motionModes = ['auto', 'off'] as const;
+export type MotionMode = (typeof motionModes)[number];
+const motionKey = 'umami-motion';
+export const MOTION_EVENT = 'umami-motion-change';
+
+function applyMotion(value: unknown): MotionMode {
+  const mode = motionModes.find(option => option === value) ?? 'auto';
+  const root = document.documentElement;
+  if (mode === 'auto') delete root.dataset.motion;
+  else root.dataset.motion = mode;
+  window.dispatchEvent(new Event(MOTION_EVENT));
+  return mode;
+}
+
+export function getMotion(): MotionMode {
+  return motionModes.find(option => option === document.documentElement.dataset.motion) ?? 'auto';
+}
+
+export function saveMotion(mode: MotionMode) {
+  const applied = applyMotion(mode);
+  if (applied === 'auto') removeItem(motionKey);
+  else setItem(motionKey, applied);
+}
+
+/** Ready-made looks that set palette, grey tone, card style and corners together. */
+export interface Preset {
+  name: string;
+  color: string;
+  secondary: string;
+  greyTone: GreyTone;
+  cardStyle: CardStyle;
+  cardRadius: CardRadius;
+}
+
+function preset(
+  name: string,
+  paletteName: (typeof palettes)[number]['name'],
+  greyTone: GreyTone,
+  cardStyle: CardStyle,
+  cardRadius: CardRadius,
+): Preset {
+  const { color, secondary } = palettes.find(option => option.name === paletteName) ?? palettes[0];
+  return { name, color, secondary, greyTone, cardStyle, cardRadius };
+}
+
+export const presets: Preset[] = [
+  preset('Classic', 'Atlantic', 'slate', 'gradient', 'auto'),
+  preset('Aurora', 'Studio', 'zinc', 'glass', 'round'),
+  preset('Minimal', 'Graphite', 'neutral', 'outline', 'sharp'),
+  preset('Sunset', 'Terracotta', 'stone', 'paper', 'soft'),
+  preset('Lagoon', 'Laguna', 'gray', 'glass', 'soft'),
+  preset('Velvet', 'Cassis', 'zinc', 'paper', 'round'),
+];
+
+export function applyPreset(choice: Preset) {
+  saveAccent(choice.color);
+  saveGreyTone(choice.greyTone);
+  saveCardStyle(choice.cardStyle);
+  saveCardRadius(choice.cardRadius);
+}
+
+/** The preset that matches the current look, if any. */
+export function findPreset(look: {
+  color: string;
+  greyTone: string;
+  cardStyle: string;
+  cardRadius: string;
+}) {
+  const color = (look.color || palettes[0].color).toLowerCase();
+  return presets.find(
+    option =>
+      option.color === color &&
+      option.greyTone === look.greyTone &&
+      option.cardStyle === look.cardStyle &&
+      option.cardRadius === look.cardRadius,
+  );
 }

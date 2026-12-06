@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
+import { saveMotion } from '@/lib/accent';
 import { useReducedMotion } from './useReducedMotion';
 
 let reduced: boolean;
@@ -74,4 +75,14 @@ test('supports environments without matchMedia', () => {
       writable: true,
     });
   }
+});
+
+test('treats animations switched off in the preferences as reduced motion', () => {
+  reduced = false;
+  render(<Preference />);
+  expect(screen.getByText('animated')).toBeInTheDocument();
+  act(() => saveMotion('off'));
+  expect(screen.getByText('reduced')).toBeInTheDocument();
+  act(() => saveMotion('auto'));
+  expect(screen.getByText('animated')).toBeInTheDocument();
 });
