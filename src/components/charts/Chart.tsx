@@ -11,6 +11,7 @@ import {
   type ChartAnnotation,
   ChartAnnotationMarkers,
 } from '@/components/charts/ChartAnnotationMarkers';
+import { useReducedMotion } from '@/components/hooks/useReducedMotion';
 import { Legend } from '@/components/metrics/Legend';
 import { getChartBucketIndex } from '@/lib/charts';
 import { DEFAULT_ANIMATION_DURATION } from '@/lib/constants';
@@ -62,6 +63,7 @@ export function Chart({
 }: ChartProps) {
   const canvas = useRef(null);
   const chart = useRef(null);
+  const reducedMotion = useReducedMotion();
   const [legendItems, setLegendItems] = useState([]);
   const [markers, setMarkers] = useState<AnnotationMarker[]>([]);
   const annotationsRef = useRef<ChartAnnotation[]>(annotations);
@@ -118,7 +120,7 @@ export function Chart({
       responsive: true,
       maintainAspectRatio: false,
       animation: {
-        duration: animationDuration,
+        duration: reducedMotion ? 0 : animationDuration,
         resize: {
           duration: 0,
         },
@@ -138,7 +140,7 @@ export function Chart({
       },
       ...chartOptions,
     };
-  }, [chartOptions]);
+  }, [chartOptions, animationDuration, reducedMotion]);
 
   const handleLegendClick = (item: LegendItem) => {
     if (onLegendClick && type === 'bar') {

@@ -1,5 +1,9 @@
 {
   "label": {
+    "theme-presets": "Vorlagen",
+    "motion": "Animationen",
+    "motion-auto": "An",
+    "motion-off": "Aus",
     "color-palette": "Farbpalette",
     "card-style": "Kartenstil",
     "card-gradient": "Verlauf",

@@ -2,19 +2,27 @@ import { Button, Column, Row, useTheme } from '@umami/react-zen';
 import { useEffect, useState } from 'react';
 import { useMessages } from '@/components/hooks';
 import {
+  applyPreset,
   type CardRadius,
   type CardStyle,
   cardRadii,
   cardStyles,
   defaultGreyTone,
+  findPreset,
   type GreyTone,
   getCardRadius,
+  getMotion,
   greyTones,
+  type MotionMode,
+  motionModes,
+  type Preset,
   palettes,
+  presets,
   saveAccent,
   saveCardRadius,
   saveCardStyle,
   saveGreyTone,
+  saveMotion,
 } from '@/lib/accent';
 import styles from './AccentSetting.module.css';
 
@@ -31,12 +39,14 @@ export function AccentSetting() {
   const [color, setColor] = useState('');
   const [style, setStyle] = useState<CardStyle>('gradient');
   const [radius, setRadius] = useState<CardRadius>('auto');
+  const [motion, setMotion] = useState<MotionMode>('auto');
   const greyTone = useTheme(state => state.palette);
   useEffect(() => {
     const root = document.documentElement;
     setColor(root.style.getPropertyValue('--dashboard-accent'));
     setStyle(cardStyles.find(option => option === root.dataset.cardStyle) ?? 'gradient');
     setRadius(getCardRadius());
+    setMotion(getMotion());
   }, []);
   const label = (key: string, fallback: string) =>
     t.has(`label.${key}`) ? t(`label.${key}`) : fallback;
@@ -52,9 +62,43 @@ export function AccentSetting() {
     saveCardRadius(value);
     setRadius(value);
   }
+  function changeMotion(value: MotionMode) {
+    saveMotion(value);
+    setMotion(value);
+  }
+  function choosePreset(choice: Preset) {
+    applyPreset(choice);
+    setColor(choice.color);
+    setStyle(choice.cardStyle);
+    setRadius(choice.cardRadius);
+  }
   const activeColor = color || palettes[0].color;
+  const activePreset = findPreset({ color, greyTone, cardStyle: style, cardRadius: radius });
   return (
     <Column gap="3">
+      <fieldset className={styles.group}>
+        <legend>{label('theme-presets', 'Presets')}</legend>
+        <div className={styles.palettes}>
+          {presets.map(option => (
+            <button
+              key={option.name}
+              type="button"
+              aria-pressed={activePreset === option}
+              onClick={() => choosePreset(option)}
+            >
+              <span
+                data-palette={option.greyTone}
+                className={`${styles.swatch} ${styles.preset}`}
+                style={{
+                  background: `linear-gradient(110deg, ${option.color} 45%, ${option.secondary} 45% 72%, var(--zen-palette-300) 72%)`,
+                  borderRadius: { auto: 4, sharp: 2, soft: 5, round: 8 }[option.cardRadius],
+                }}
+              />
+              {option.name}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <fieldset className={styles.group}>
         <legend>{label('color-palette', 'Color palette')}</legend>
         <div className={styles.palettes}>
@@ -139,6 +183,21 @@ export function AccentSetting() {
           ))}
         </div>
       </fieldset>
+      <fieldset className={styles.group}>
+        <legend>{label('motion', 'Animations')}</legend>
+        <div className={styles.choices}>
+          {motionModes.map(option => (
+            <button
+              type="button"
+              key={option}
+              aria-pressed={option === motion}
+              onClick={() => changeMotion(option)}
+            >
+              {label(`motion-${option}`, { auto: 'On', off: 'Off' }[option])}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <div className={`dashboard-card ${styles.preview}`}>
         <div>
           <small>{label('card-preview', 'Card preview')}</small>
@@ -157,6 +216,7 @@ export function AccentSetting() {
             changeColor('');
             changeStyle('gradient');
             changeRadius('auto');
+            changeMotion('auto');
             saveGreyTone(defaultGreyTone);
           }}
         >

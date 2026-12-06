@@ -31,6 +31,18 @@ export function LoadingPanel({
 
   // Show loading spinner only if no data exists
   if (isLoading || isFetching) {
+    // The default placeholder is a shimmering skeleton in the shape of rows; other choices keep Zen's indicator.
+    if (loadingIcon === 'dots' && loadingPlacement === 'absolute') {
+      return (
+        <Column position="relative" height="100%" width="100%" {...props}>
+          <div className="loading-skeleton" role="status" aria-busy="true" aria-label="Loading">
+            {[100, 82, 91, 64].map(width => (
+              <span key={width} style={{ width: `${width}%` }} />
+            ))}
+          </div>
+        </Column>
+      );
+    }
     return (
       <Column position="relative" height="100%" width="100%" {...props}>
         <Loading icon={loadingIcon} placement={loadingPlacement} />
