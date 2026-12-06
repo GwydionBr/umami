@@ -18,6 +18,7 @@ export function applyAccent(value: unknown) {
 
 export function restoreAccent() {
   applyCardStyle(getItem('umami-card-style'));
+  applyCardRadius(getItem(radiusKey));
   restoreGreyTone();
   return applyAccent(getItem(key));
 }
@@ -37,7 +38,7 @@ export const palettes = [
   { name: 'Graphite', color: '#526076', secondary: '#8dabb4' },
 ] as const;
 
-export const cardStyles = ['gradient', 'outline', 'paper'] as const;
+export const cardStyles = ['gradient', 'outline', 'paper', 'glass'] as const;
 export type CardStyle = (typeof cardStyles)[number];
 
 function applyCardStyle(value: unknown): CardStyle {
@@ -48,6 +49,29 @@ function applyCardStyle(value: unknown): CardStyle {
 
 export function saveCardStyle(style: CardStyle) {
   setItem('umami-card-style', applyCardStyle(style));
+}
+
+/** Corner radius for cards; `auto` lets each card style keep its own. */
+export const cardRadii = ['auto', 'sharp', 'soft', 'round'] as const;
+export type CardRadius = (typeof cardRadii)[number];
+const radiusKey = 'umami-card-radius';
+
+function applyCardRadius(value: unknown): CardRadius {
+  const radius = cardRadii.find(option => option === value) ?? 'auto';
+  const root = document.documentElement;
+  if (radius === 'auto') delete root.dataset.cardRadius;
+  else root.dataset.cardRadius = radius;
+  return radius;
+}
+
+export function getCardRadius(): CardRadius {
+  return cardRadii.find(option => option === document.documentElement.dataset.cardRadius) ?? 'auto';
+}
+
+export function saveCardRadius(radius: CardRadius) {
+  const applied = applyCardRadius(radius);
+  if (applied === 'auto') removeItem(radiusKey);
+  else setItem(radiusKey, applied);
 }
 
 /** Zen's grey scales. Slate is the default because the dashboard's blue-grey look was built on it. */

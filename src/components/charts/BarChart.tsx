@@ -87,6 +87,13 @@ function BarChartComponent({
           }
         },
       }),
+      elements: {
+        bar: {
+          // Stacked segments stay square so the stack reads as one bar.
+          borderRadius: stacked ? 0 : 5,
+          borderSkipped: 'start',
+        },
+      },
       scales: {
         x: {
           type: XAxisType,
@@ -105,6 +112,7 @@ function BarChartComponent({
           },
           ticks: {
             color: colors.chart.text,
+            padding: 6,
             autoSkip: false,
             maxRotation: 0,
             callback: renderXLabel,
@@ -116,13 +124,15 @@ function BarChartComponent({
           beginAtZero: true,
           stacked: !!stacked,
           grid: {
-            color: colors.chart.line,
+            color: colors.chart.grid,
+            drawTicks: false,
           },
           border: {
-            color: colors.chart.line,
+            display: false,
           },
           ticks: {
             color: colors.chart.text,
+            padding: 10,
             callback: renderYLabel || renderNumberLabels,
           },
         },

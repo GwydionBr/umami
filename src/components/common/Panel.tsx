@@ -27,6 +27,7 @@ const fullscreenStyles = {
   top: 0,
   left: 0,
   border: 'none',
+  borderRadius: 0,
   zIndex: 9999,
 } as any;
 
@@ -35,6 +36,7 @@ export function Panel({
   description,
   allowFullscreen,
   toolbar,
+  className,
   style,
   children,
   height,
@@ -58,6 +60,7 @@ export function Panel({
       position="relative"
       gap
       {...props}
+      className={className ? `dashboard-card ${className}` : 'dashboard-card'}
       style={{ ...style, ...(isFullscreen ? fullscreenStyles : { height, width }) }}
     >
       {title && <Heading>{title}</Heading>}

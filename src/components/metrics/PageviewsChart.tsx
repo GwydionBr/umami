@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { BarChart, type BarChartProps } from '@/components/charts/BarChart';
 import { useLocale, useMessages } from '@/components/hooks';
-import { useThemeColors } from '@/lib/chart-colors';
+import { useThemeColors, verticalFill } from '@/lib/chart-colors';
 import { renderDateLabels } from '@/lib/charts';
 import { generateTimeSeries } from '@/lib/date';
 
@@ -16,6 +16,15 @@ export interface PageviewsChartProps extends BarChartProps {
   };
   unit: string;
 }
+
+// Previous-period lines: smooth, without dots until hovered.
+const compareLine = {
+  borderWidth: 2,
+  tension: 0.35,
+  pointRadius: 0,
+  pointHoverRadius: 4,
+  pointHitRadius: 10,
+};
 
 export function PageviewsChart({ data, unit, minDate, maxDate, ...props }: PageviewsChartProps) {
   const { t, labels } = useMessages();
@@ -36,6 +45,7 @@ export function PageviewsChart({ data, unit, minDate, maxDate, ...props }: Pagev
           barPercentage: 0.9,
           categoryPercentage: 0.9,
           ...colors.chart.visitors,
+          backgroundColor: verticalFill(colors.chart.visitors.backgroundColor),
           order: 3,
         },
         {
@@ -46,6 +56,7 @@ export function PageviewsChart({ data, unit, minDate, maxDate, ...props }: Pagev
           categoryPercentage: 0.9,
           borderWidth: 1,
           ...colors.chart.views,
+          backgroundColor: verticalFill(colors.chart.views.backgroundColor),
           order: 4,
         },
         ...(data.compare
@@ -60,25 +71,24 @@ export function PageviewsChart({ data, unit, minDate, maxDate, ...props }: Pagev
                   unit,
                   dateLocale,
                 ),
-                borderWidth: 2,
-                backgroundColor: '#8601B0',
-                borderColor: '#8601B0',
+                ...compareLine,
+                ...colors.chart.compare.views,
+                borderDash: [6, 4],
                 order: 1,
               },
               {
                 type: 'line',
                 label: `${t(labels.visitors)} (${t(labels.previous)})`,
                 data: generateTimeSeries(data.compare.sessions, minDate, maxDate, unit, dateLocale),
-                borderWidth: 2,
-                backgroundColor: '#f15bb5',
-                borderColor: '#f15bb5',
+                ...compareLine,
+                ...colors.chart.compare.visitors,
                 order: 2,
               },
             ]
           : []),
       ],
     };
-  }, [data, locale]);
+  }, [data, locale, colors]);
 
   const renderXLabel = useCallback(renderDateLabels(unit, locale), [unit, locale]);
 

@@ -62,12 +62,16 @@ export interface ThemeColorOverrides {
   text?: string;
   line?: string;
   fill?: string;
+  /** The palette's second colour, used for comparison series. */
+  secondary?: string;
 }
 
 export function getThemeColors(theme: string, overrides: ThemeColorOverrides = {}) {
   const themeColors = { ...THEME_COLORS[theme], ...overrides };
   const { primary, text, line, fill } = themeColors;
   const primaryColor = colord(primary);
+  // Without a palette colour, compare with a hue far enough from the accent to tell apart.
+  const secondaryColor = colord(overrides.secondary ?? primaryColor.rotate(150).toHex());
 
   return {
     colors: {
@@ -75,6 +79,7 @@ export function getThemeColors(theme: string, overrides: ThemeColorOverrides = {
       chart: {
         text,
         line,
+        grid: colord(line).alpha(0.5).toRgbString(),
         views: {
           hoverBackgroundColor: primaryColor.alpha(0.7).toRgbString(),
           backgroundColor: primaryColor.alpha(0.4).toRgbString(),
@@ -86,6 +91,16 @@ export function getThemeColors(theme: string, overrides: ThemeColorOverrides = {
           backgroundColor: primaryColor.alpha(0.6).toRgbString(),
           borderColor: primaryColor.alpha(0.9).toRgbString(),
           hoverBorderColor: primaryColor.toRgbString(),
+        },
+        compare: {
+          views: {
+            backgroundColor: secondaryColor.alpha(0.6).toRgbString(),
+            borderColor: secondaryColor.alpha(0.6).toRgbString(),
+          },
+          visitors: {
+            backgroundColor: secondaryColor.toRgbString(),
+            borderColor: secondaryColor.toRgbString(),
+          },
         },
       },
       map: {

@@ -34,7 +34,7 @@ export function BoardViewColumn({
   const showBadge = showEntityBadge && isOpenBoardType(boardType) && !!entityBadge;
 
   return (
-    <Panel className="dashboard-card" height="100%">
+    <Panel height="100%">
       {showBadge ? (
         <Row justifyContent={title ? 'space-between' : 'flex-end'} alignItems="center">
           {title && <Heading>{title}</Heading>}

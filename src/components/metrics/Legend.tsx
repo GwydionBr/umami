@@ -16,8 +16,9 @@ export function Legend({
   return (
     <Row gap wrap="wrap" justifyContent="center">
       {items.map(item => {
-        const { text, fillStyle, hidden } = item;
-        const color = colord(fillStyle);
+        const { text, fillStyle, strokeStyle, hidden } = item;
+        // Gradient fills aren't colours, so those series show their line colour instead.
+        const color = colord(typeof fillStyle === 'string' ? fillStyle : strokeStyle);
 
         return (
           <Row key={text} onClick={() => onClick(item)}>

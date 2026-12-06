@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { useTheme } from '@umami/react-zen';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { saveAccent } from './accent';
-import { readChartColors, useThemeColors } from './chart-colors';
+import { readChartColors, useThemeColors, verticalFill } from './chart-colors';
 import { THEME_COLORS } from './constants';
 
 // jsdom can't compute CSS variables or colour-mix, so the browser's answers are stubbed:
@@ -88,4 +88,54 @@ test('stops listening once the chart is gone', () => {
   unmount();
 
   expect(remove).toHaveBeenCalledWith('umami:appearance', expect.any(Function));
+});
+
+test('reads the palette secondary colour for comparison series', () => {
+  document.documentElement.style.setProperty('--dashboard-secondary', '#20a4ad');
+  document.documentElement.dataset.theme = 'light';
+
+  expect(readChartColors().secondary).toBe('#20a4ad');
+
+  document.documentElement.style.removeProperty('--dashboard-secondary');
+  expect(readChartColors()).not.toHaveProperty('secondary');
+});
+
+test('vertical fill falls back to the plain colour before the chart is laid out', () => {
+  const fill = verticalFill('rgba(40, 86, 188, 0.6)');
+
+  expect(fill({ chart: {} })).toBe('rgba(40, 86, 188, 0.6)');
+});
+
+test('vertical fill fades from the colour at the top to a tint at the bottom', () => {
+  const stops: [number, string][] = [];
+  const gradient = { addColorStop: (offset: number, color: string) => stops.push([offset, color]) };
+  const createLinearGradient = vi.fn(() => gradient);
+  const chart = { chartArea: { top: 10, bottom: 300 }, ctx: { createLinearGradient } };
+  const fill = verticalFill('rgba(40, 86, 188, 0.6)', 0.5);
+
+  expect(fill({ chart })).toBe(gradient);
+  expect(createLinearGradient).toHaveBeenCalledWith(0, 300, 0, 10);
+  expect(stops).toEqual([
+    [0, 'rgba(40, 86, 188, 0.3)'],
+    [1, 'rgba(40, 86, 188, 0.6)'],
+  ]);
+
+  // The same layout reuses the gradient instead of building a new one per bar.
+  fill({ chart });
+  expect(createLinearGradient).toHaveBeenCalledTimes(1);
+});
+
+test('lifts the secondary colour in dark mode, like the accent', () => {
+  const root = document.documentElement;
+  root.style.setProperty('--dashboard-secondary', '#20a4ad');
+  root.dataset.theme = 'light';
+  const light = readChartColors().secondary;
+  root.dataset.theme = 'dark';
+  const dark = readChartColors().secondary;
+
+  expect(light).toBe('#20a4ad');
+  expect(dark).not.toBe(light);
+
+  root.style.removeProperty('--dashboard-secondary');
+  delete root.dataset.theme;
 });
