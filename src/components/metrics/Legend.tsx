@@ -1,6 +1,7 @@
 import { Row, StatusLight, Text } from '@umami/react-zen';
 import type { LegendItem } from 'chart.js/auto';
 import { colord } from 'colord';
+import { getFillColor } from '@/lib/chart-colors';
 
 export function Legend({
   items = [],
@@ -17,8 +18,7 @@ export function Legend({
     <Row gap wrap="wrap" justifyContent="center">
       {items.map(item => {
         const { text, fillStyle, strokeStyle, hidden } = item;
-        // Gradient fills aren't colours, so those series show their line colour instead.
-        const color = colord(typeof fillStyle === 'string' ? fillStyle : strokeStyle);
+        const color = colord(getFillColor(fillStyle) ?? strokeStyle);
 
         return (
           <Row key={text} onClick={() => onClick(item)}>

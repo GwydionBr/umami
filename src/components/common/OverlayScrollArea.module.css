@@ -55,7 +55,7 @@
 }
 
 .container {
-  --overlay-scroll-indicator-background: var(--zen-surface);
+  --overlay-scroll-indicator-background: var(--scroll-fade, var(--zen-surface));
   position: relative;
   display: flex;
   flex-direction: column;

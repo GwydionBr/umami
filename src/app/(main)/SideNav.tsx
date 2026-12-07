@@ -72,6 +72,7 @@ export function SideNav(props: any) {
   return (
     <Column
       {...props}
+      className="side-nav"
       backgroundColor="surface"
       border
       borderRadius
@@ -125,8 +126,7 @@ export function SideNav(props: any) {
                   tabIndex={0}
                   alignItems="center"
                   justifyContent={isCollapsed ? 'center' : undefined}
-                  hover={{ backgroundColor: 'surface-sunken' }}
-                  backgroundColor={isSelected ? 'surface-sunken' : undefined}
+                  className="nav-item"
                   borderRadius
                   minHeight="9"
                 >
@@ -139,7 +139,12 @@ export function SideNav(props: any) {
                 </Row>
               );
               return (
-                <Link key={id} href={renderUrl(path, false)} role="button">
+                <Link
+                  key={id}
+                  href={renderUrl(path, false)}
+                  role="button"
+                  aria-current={isSelected ? 'page' : undefined}
+                >
                   {isCollapsed ? (
                     <TooltipTrigger delay={0}>
                       {content}

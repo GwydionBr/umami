@@ -9,6 +9,7 @@ export function PageBody({
   maxWidth = DEFAULT_WIDTH,
   error,
   isLoading,
+  className,
   children,
   ...props
 }: {
@@ -34,6 +35,7 @@ export function PageBody({
   return (
     <Column
       {...props}
+      className={className ? `page-body ${className}` : 'page-body'}
       width="100%"
       minHeight="100vh"
       paddingBottom="6"

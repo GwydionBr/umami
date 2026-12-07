@@ -280,6 +280,17 @@ html[data-card-style="glass"] body {
   animation-delay: 250ms;
 }
 
+/* A board column is already a card, so cards inside it drop their own frame in every card style. */
+.board-card.board-card .dashboard-card.dashboard-card {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+
 /* Loading placeholder: grey bars with a light sweep, in place of the dots. */
 @keyframes loading-skeleton-sweep {
   to {
@@ -325,6 +336,113 @@ html[data-card-style="glass"] body {
 [data-motion="off"] .list-table-row {
   animation: none;
   transition: none;
+}
+
+/* Navigation: the current page is a tinted pill with a marker at its leading edge. */
+.side-nav {
+  border-radius: var(--dashboard-radius, 14px);
+}
+
+[data-card-style="glass"] .side-nav {
+  /* The scroll fade covers text, so it needs an opaque match for the translucent panel. */
+  --scroll-fade: color-mix(in srgb, var(--zen-surface) 58%, var(--zen-surface-raised));
+  background-color: color-mix(in srgb, var(--zen-surface) 58%, transparent);
+}
+
+/* Let the glass background show through the top bar; the blur replaces its fade. */
+[data-card-style="glass"] .top-nav {
+  background-color: color-mix(in srgb, var(--zen-surface-raised) 15%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+[data-card-style="glass"] .top-nav-fade {
+  display: none;
+}
+
+.nav-item {
+  position: relative;
+  border-radius: min(var(--dashboard-radius, 10px), 14px);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.nav-item:hover {
+  background-color: color-mix(in srgb, var(--zen-primary) 7%, transparent);
+}
+
+[aria-current="page"] .nav-item {
+  color: var(--zen-primary);
+  background-color: color-mix(in srgb, var(--zen-primary) 13%, transparent);
+}
+
+[aria-current="page"] .nav-item * {
+  color: inherit;
+}
+
+.nav-item::before {
+  content: "";
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background-color: var(--zen-primary);
+  transform: scaleY(0);
+  transition: transform 0.2s ease;
+}
+
+[aria-current="page"] .nav-item::before {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item,
+  .nav-item::before {
+    transition: none;
+  }
+}
+
+[data-motion="off"] .nav-item,
+[data-motion="off"] .nav-item::before {
+  transition: none;
+}
+
+/* Interface font chosen in the preferences; Inter is the default. */
+[data-font="geist"] {
+  --zen-font-family: var(--font-geist), sans-serif;
+}
+
+[data-font="manrope"] {
+  --zen-font-family: var(--font-manrope), sans-serif;
+}
+
+[data-font="system"] {
+  --zen-font-family: system-ui, sans-serif;
+}
+
+/* Density scales Zen's spacing unit inside pages. */
+[data-density="compact"] .page-body {
+  --spacing: 0.2rem;
+  --zen-gap: 0.6rem;
+  --zen-padding-x: 0.6rem;
+  --zen-padding-y: 0.4rem;
+}
+
+[data-density="spacious"] .page-body {
+  --spacing: 0.3rem;
+  --zen-gap: 0.9rem;
+  --zen-padding-x: 0.9rem;
+  --zen-padding-y: 0.6rem;
+}
+
+/* Controls and icons keep their normal size. */
+[data-density] .page-body :is(button, input, select, textarea, svg, [data-slot="button"]) {
+  --spacing: 0.25rem;
+  --zen-gap: 0.75rem;
+  --zen-padding-x: 0.75rem;
+  --zen-padding-y: 0.5rem;
 }
 
 /* Chart tooltip: a small floating card that follows the theme. */

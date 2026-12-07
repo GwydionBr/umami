@@ -37,6 +37,7 @@ export function TopNav() {
 
   return (
     <Row
+      className="top-nav"
       position="sticky"
       top="0"
       alignItems="center"
@@ -106,6 +107,7 @@ export function TopNav() {
         )}
       </Row>
       <div
+        className="top-nav-fade"
         style={{
           position: 'absolute',
           bottom: -16,

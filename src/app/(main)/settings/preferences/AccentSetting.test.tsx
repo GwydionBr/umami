@@ -307,3 +307,40 @@ test('uses German preset and animation labels', () => {
   expect(screen.getByText('Animationen')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Aus' })).toBeInTheDocument();
 });
+
+test.each([
+  { name: 'Compact', initial: 'Comfortable', attribute: 'density', value: 'compact' },
+  { name: 'Geist', initial: 'Inter', attribute: 'font', value: 'geist' },
+])('$name is applied, saved, restored and reset', async ({ name, initial, attribute, value }) => {
+  const first = render(<AccentSetting />);
+  expect(pressed(initial)).toBe('true');
+  expect(root.dataset[attribute]).toBeUndefined();
+
+  await first.user.click(screen.getByRole('button', { name }));
+  expect(root.dataset[attribute]).toBe(value);
+  expect(stored(`umami-${attribute}`)).toBe(value);
+  first.unmount();
+
+  delete root.dataset[attribute];
+  restoreAccent();
+  const { user } = render(<AccentSetting />);
+  expect(root.dataset[attribute]).toBe(value);
+  expect(pressed(name)).toBe('true');
+
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(pressed(initial)).toBe('true');
+  expect(root.dataset[attribute]).toBeUndefined();
+  expect(localStorage.getItem(`umami-${attribute}`)).toBeNull();
+});
+
+test('presets leave density and font alone', async () => {
+  const { user } = render(<AccentSetting />);
+  await user.click(screen.getByRole('button', { name: 'Spacious' }));
+  await user.click(screen.getByRole('button', { name: 'Manrope' }));
+
+  await user.click(screen.getByRole('button', { name: 'Aurora' }));
+
+  expect(pressed('Aurora')).toBe('true');
+  expect(root.dataset.density).toBe('spacious');
+  expect(root.dataset.font).toBe('manrope');
+});

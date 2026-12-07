@@ -28,6 +28,8 @@ const fullscreenStyles = {
   left: 0,
   border: 'none',
   borderRadius: 0,
+  // Opaque, so the page doesn't show through translucent card styles.
+  backgroundColor: 'var(--zen-surface)',
   zIndex: 9999,
 } as any;
 
