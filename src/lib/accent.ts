@@ -18,8 +18,10 @@ export function applyAccent(value: unknown) {
 
 export function restoreAccent() {
   applyCardStyle(getItem('umami-card-style'));
-  applyCardRadius(getItem(radiusKey));
-  applyMotion(getItem(motionKey));
+  cardRadius.restore();
+  density.restore();
+  font.restore();
+  motion.restore();
   restoreGreyTone();
   return applyAccent(getItem(key));
 }
@@ -52,28 +54,56 @@ export function saveCardStyle(style: CardStyle) {
   setItem('umami-card-style', applyCardStyle(style));
 }
 
+/** A saved choice that CSS reads from a data attribute on `<html>`. The default sets no attribute. */
+function rootOption<T extends string>(
+  options: readonly T[],
+  defaultOption: T,
+  attribute: string,
+  storageKey: string,
+  onApply?: () => void,
+) {
+  const parse = (value: unknown) => options.find(option => option === value) ?? defaultOption;
+
+  function apply(value: unknown) {
+    const option = parse(value);
+    const { dataset } = document.documentElement;
+    if (option === defaultOption) delete dataset[attribute];
+    else dataset[attribute] = option;
+    onApply?.();
+    return option;
+  }
+
+  return {
+    get: () => parse(document.documentElement.dataset[attribute]),
+    restore: () => apply(getItem(storageKey)),
+    save(value: T) {
+      const option = apply(value);
+      if (option === defaultOption) removeItem(storageKey);
+      else setItem(storageKey, option);
+    },
+  };
+}
+
 /** Corner radius for cards; `auto` lets each card style keep its own. */
 export const cardRadii = ['auto', 'sharp', 'soft', 'round'] as const;
 export type CardRadius = (typeof cardRadii)[number];
-const radiusKey = 'umami-card-radius';
+const cardRadius = rootOption(cardRadii, 'auto', 'cardRadius', 'umami-card-radius');
+export const getCardRadius = cardRadius.get;
+export const saveCardRadius = cardRadius.save;
 
-function applyCardRadius(value: unknown): CardRadius {
-  const radius = cardRadii.find(option => option === value) ?? 'auto';
-  const root = document.documentElement;
-  if (radius === 'auto') delete root.dataset.cardRadius;
-  else root.dataset.cardRadius = radius;
-  return radius;
-}
+/** Spacing inside pages. Buttons and fields keep their size. */
+export const densities = ['compact', 'comfortable', 'spacious'] as const;
+export type Density = (typeof densities)[number];
+const density = rootOption(densities, 'comfortable', 'density', 'umami-density');
+export const getDensity = density.get;
+export const saveDensity = density.save;
 
-export function getCardRadius(): CardRadius {
-  return cardRadii.find(option => option === document.documentElement.dataset.cardRadius) ?? 'auto';
-}
-
-export function saveCardRadius(radius: CardRadius) {
-  const applied = applyCardRadius(radius);
-  if (applied === 'auto') removeItem(radiusKey);
-  else setItem(radiusKey, applied);
-}
+/** Interface fonts, loaded in the root layout. */
+export const fonts = ['inter', 'geist', 'manrope', 'system'] as const;
+export type Font = (typeof fonts)[number];
+const font = rootOption(fonts, 'inter', 'font', 'umami-font', notifyAppearanceChange);
+export const getFont = font.get;
+export const saveFont = font.save;
 
 /** Zen's grey scales. Slate is the default because the dashboard's blue-grey look was built on it. */
 export const greyTones = ['slate', 'gray', 'zinc', 'neutral', 'stone'] as const satisfies Palette[];
@@ -95,27 +125,12 @@ export function saveGreyTone(tone: GreyTone) {
 /** Animations: `auto` follows the system's reduced-motion setting, `off` stops them everywhere. */
 export const motionModes = ['auto', 'off'] as const;
 export type MotionMode = (typeof motionModes)[number];
-const motionKey = 'umami-motion';
 export const MOTION_EVENT = 'umami-motion-change';
-
-function applyMotion(value: unknown): MotionMode {
-  const mode = motionModes.find(option => option === value) ?? 'auto';
-  const root = document.documentElement;
-  if (mode === 'auto') delete root.dataset.motion;
-  else root.dataset.motion = mode;
-  window.dispatchEvent(new Event(MOTION_EVENT));
-  return mode;
-}
-
-export function getMotion(): MotionMode {
-  return motionModes.find(option => option === document.documentElement.dataset.motion) ?? 'auto';
-}
-
-export function saveMotion(mode: MotionMode) {
-  const applied = applyMotion(mode);
-  if (applied === 'auto') removeItem(motionKey);
-  else setItem(motionKey, applied);
-}
+const motion = rootOption(motionModes, 'auto', 'motion', 'umami-motion', () =>
+  window.dispatchEvent(new Event(MOTION_EVENT)),
+);
+export const getMotion = motion.get;
+export const saveMotion = motion.save;
 
 /** Ready-made looks that set palette, grey tone, card style and corners together. */
 export interface Preset {

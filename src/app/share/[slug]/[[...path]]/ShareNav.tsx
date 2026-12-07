@@ -181,15 +181,20 @@ export function ShareNav({
             {sectionItems.map(({ id, path, label, icon }) => {
               const isSelected = selectedKey === id;
               return (
-                <Link key={id} href={path} role="button" onClick={onItemClick}>
+                <Link
+                  key={id}
+                  href={path}
+                  role="button"
+                  onClick={onItemClick}
+                  aria-current={isSelected ? 'page' : undefined}
+                >
                   {collapsed ? (
                     <TooltipTrigger delay={0}>
                       <Row
                         tabIndex={0}
                         alignItems="center"
                         justifyContent="center"
-                        hover={{ backgroundColor: 'surface-sunken' }}
-                        backgroundColor={isSelected ? 'surface-sunken' : undefined}
+                        className="nav-item"
                         borderRadius
                         minHeight="40px"
                       >
@@ -198,13 +203,7 @@ export function ShareNav({
                       <Tooltip placement="right">{label}</Tooltip>
                     </TooltipTrigger>
                   ) : (
-                    <Row
-                      alignItems="center"
-                      hover={{ backgroundColor: 'surface-sunken' }}
-                      backgroundColor={isSelected ? 'surface-sunken' : undefined}
-                      borderRadius
-                      minHeight="40px"
-                    >
+                    <Row alignItems="center" className="nav-item" borderRadius minHeight="40px">
                       <IconLabel
                         icon={icon}
                         label={label}

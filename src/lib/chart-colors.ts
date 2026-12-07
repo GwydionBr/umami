@@ -79,6 +79,13 @@ function readSecondary(): string | undefined {
 }
 
 const gradientCache = new WeakMap<object, Map<string, CanvasGradient>>();
+const gradientColors = new WeakMap<object, string>();
+
+/** The plain colour of a chart fill, for places that can't show a gradient such as the legend. */
+export function getFillColor(fill: unknown): string | undefined {
+  if (typeof fill === 'string') return fill;
+  return fill && typeof fill === 'object' ? gradientColors.get(fill) : undefined;
+}
 
 /**
  * A Chart.js background that fades from `color` at the top of the chart to a lighter tint
@@ -104,6 +111,7 @@ export function verticalFill(color: string, fade = 0.35) {
       gradient = ctx.createLinearGradient(0, area.bottom, 0, area.top) as CanvasGradient;
       gradient.addColorStop(0, base.alpha(base.alpha() * fade).toRgbString());
       gradient.addColorStop(1, color);
+      gradientColors.set(gradient, color);
       cache.set(key, gradient);
     }
     return gradient;

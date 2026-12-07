@@ -97,8 +97,7 @@ export function SettingsNav({
                 tabIndex={0}
                 alignItems="center"
                 justifyContent={isCollapsed ? 'center' : undefined}
-                hover={{ backgroundColor: 'surface-sunken' }}
-                backgroundColor={isSelected ? 'surface-sunken' : undefined}
+                className="nav-item"
                 borderRadius
                 minHeight="9"
               >
@@ -111,7 +110,13 @@ export function SettingsNav({
               </Row>
             );
             return (
-              <Link key={id} href={path} role="button" onClick={onItemClick}>
+              <Link
+                key={id}
+                href={path}
+                role="button"
+                onClick={onItemClick}
+                aria-current={isSelected ? 'page' : undefined}
+              >
                 {isCollapsed ? (
                   <TooltipTrigger delay={0}>
                     {content}

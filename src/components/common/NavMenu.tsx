@@ -35,13 +35,13 @@ export function NavMenu({
       const isSelected = selectedKey === id;
 
       return (
-        <Link key={id} href={path} onClick={onItemClick}>
-          <Row
-            padding
-            borderRadius
-            hover={{ backgroundColor: 'surface-sunken' }}
-            backgroundColor={isSelected ? 'surface-sunken' : undefined}
-          >
+        <Link
+          key={id}
+          href={path}
+          onClick={onItemClick}
+          aria-current={isSelected ? 'page' : undefined}
+        >
+          <Row padding borderRadius className="nav-item">
             <IconLabel icon={icon}>
               <Text weight={isSelected ? 'bold' : 'normal'}>{label}</Text>
             </IconLabel>

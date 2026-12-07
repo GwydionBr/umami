@@ -1,6 +1,6 @@
 import { FlagValues as FlagValuesScript } from 'flags/react';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Geist, Inter, Manrope } from 'next/font/google';
 import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
@@ -15,6 +15,21 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
+});
+
+// Alternatives from the appearance settings; only downloaded when chosen.
+const geist = Geist({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-geist',
+  preload: false,
+});
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-manrope',
+  preload: false,
 });
 
 export default async function ({ children }) {
@@ -33,7 +48,10 @@ export default async function ({ children }) {
   const flags = await getFlagValues();
 
   return (
-    <html lang="en" className={`${inter.className} ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.className} ${inter.variable} ${geist.variable} ${manrope.variable}`}
+    >
       <head>
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

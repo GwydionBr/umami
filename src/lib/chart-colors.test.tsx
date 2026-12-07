@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { useTheme } from '@umami/react-zen';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { saveAccent } from './accent';
-import { readChartColors, useThemeColors, verticalFill } from './chart-colors';
+import { getFillColor, readChartColors, useThemeColors, verticalFill } from './chart-colors';
 import { THEME_COLORS } from './constants';
 
 // jsdom can't compute CSS variables or colour-mix, so the browser's answers are stubbed:
@@ -119,6 +119,9 @@ test('vertical fill fades from the colour at the top to a tint at the bottom', (
     [0, 'rgba(40, 86, 188, 0.3)'],
     [1, 'rgba(40, 86, 188, 0.6)'],
   ]);
+
+  // The legend shows the gradient's own colour, so series stay distinguishable.
+  expect(getFillColor(gradient)).toBe('rgba(40, 86, 188, 0.6)');
 
   // The same layout reuses the gradient instead of building a new one per bar.
   fill({ chart });

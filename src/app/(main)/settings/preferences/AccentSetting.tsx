@@ -7,10 +7,16 @@ import {
   type CardStyle,
   cardRadii,
   cardStyles,
+  type Density,
   defaultGreyTone,
+  densities,
+  type Font,
   findPreset,
+  fonts,
   type GreyTone,
   getCardRadius,
+  getDensity,
+  getFont,
   getMotion,
   greyTones,
   type MotionMode,
@@ -21,6 +27,8 @@ import {
   saveAccent,
   saveCardRadius,
   saveCardStyle,
+  saveDensity,
+  saveFont,
   saveGreyTone,
   saveMotion,
 } from '@/lib/accent';
@@ -34,12 +42,21 @@ const greyToneNames: Record<GreyTone, string> = {
   stone: 'Stone',
 };
 
+const fontOptions: Record<Font, { name: string; family: string }> = {
+  inter: { name: 'Inter', family: 'var(--font-inter)' },
+  geist: { name: 'Geist', family: 'var(--font-geist)' },
+  manrope: { name: 'Manrope', family: 'var(--font-manrope)' },
+  system: { name: 'System', family: 'system-ui' },
+};
+
 export function AccentSetting() {
   const { t, labels } = useMessages();
   const [color, setColor] = useState('');
   const [style, setStyle] = useState<CardStyle>('gradient');
   const [radius, setRadius] = useState<CardRadius>('auto');
   const [motion, setMotion] = useState<MotionMode>('auto');
+  const [density, setDensity] = useState<Density>('comfortable');
+  const [font, setFont] = useState<Font>('inter');
   const greyTone = useTheme(state => state.palette);
   useEffect(() => {
     const root = document.documentElement;
@@ -47,6 +64,8 @@ export function AccentSetting() {
     setStyle(cardStyles.find(option => option === root.dataset.cardStyle) ?? 'gradient');
     setRadius(getCardRadius());
     setMotion(getMotion());
+    setDensity(getDensity());
+    setFont(getFont());
   }, []);
   const label = (key: string, fallback: string) =>
     t.has(`label.${key}`) ? t(`label.${key}`) : fallback;
@@ -65,6 +84,14 @@ export function AccentSetting() {
   function changeMotion(value: MotionMode) {
     saveMotion(value);
     setMotion(value);
+  }
+  function changeDensity(value: Density) {
+    saveDensity(value);
+    setDensity(value);
+  }
+  function changeFont(value: Font) {
+    saveFont(value);
+    setFont(value);
   }
   function choosePreset(choice: Preset) {
     applyPreset(choice);
@@ -184,6 +211,40 @@ export function AccentSetting() {
         </div>
       </fieldset>
       <fieldset className={styles.group}>
+        <legend>{label('density', 'Density')}</legend>
+        <div className={styles.palettes}>
+          {densities.map(option => (
+            <button
+              type="button"
+              key={option}
+              aria-pressed={option === density}
+              onClick={() => changeDensity(option)}
+            >
+              {label(
+                `density-${option}`,
+                { compact: 'Compact', comfortable: 'Comfortable', spacious: 'Spacious' }[option],
+              )}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className={styles.group}>
+        <legend>{label('font', 'Font')}</legend>
+        <div className={styles.choices}>
+          {fonts.map(option => (
+            <button
+              type="button"
+              key={option}
+              aria-pressed={option === font}
+              onClick={() => changeFont(option)}
+              style={{ fontFamily: `${fontOptions[option].family}, sans-serif` }}
+            >
+              {fontOptions[option].name}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className={styles.group}>
         <legend>{label('motion', 'Animations')}</legend>
         <div className={styles.choices}>
           {motionModes.map(option => (
@@ -217,6 +278,8 @@ export function AccentSetting() {
             changeStyle('gradient');
             changeRadius('auto');
             changeMotion('auto');
+            changeDensity('comfortable');
+            changeFont('inter');
             saveGreyTone(defaultGreyTone);
           }}
         >

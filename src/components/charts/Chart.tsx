@@ -13,10 +13,9 @@ import {
 } from '@/components/charts/ChartAnnotationMarkers';
 import { useReducedMotion } from '@/components/hooks/useReducedMotion';
 import { Legend } from '@/components/metrics/Legend';
+import { useChartFont } from '@/lib/chart-font';
 import { getChartBucketIndex } from '@/lib/charts';
 import { DEFAULT_ANIMATION_DURATION } from '@/lib/constants';
-
-ChartJS.defaults.font.family = 'Inter';
 
 export interface ChartProps extends BoxProps {
   type?: 'bar' | 'bubble' | 'doughnut' | 'pie' | 'line' | 'polarArea' | 'radar' | 'scatter';
@@ -64,6 +63,7 @@ export function Chart({
   const canvas = useRef(null);
   const chart = useRef(null);
   const reducedMotion = useReducedMotion();
+  const fontFamily = useChartFont();
   const [legendItems, setLegendItems] = useState([]);
   const [markers, setMarkers] = useState<AnnotationMarker[]>([]);
   const annotationsRef = useRef<ChartAnnotation[]>(annotations);
@@ -190,6 +190,9 @@ export function Chart({
 
   // Update chart
   useEffect(() => {
+    // Axis labels only read the global default font, not the chart's own options.
+    ChartJS.defaults.font.family = fontFamily;
+
     if (chart.current && chartData) {
       // Replace labels and datasets *in-place*
       chart.current.data.labels = chartData.labels;
@@ -217,7 +220,7 @@ export function Chart({
 
       setLegendItems(chart.current.legend.legendItems);
     }
-  }, [chartData, options, updateMode, hiddenLabels]);
+  }, [chartData, options, updateMode, hiddenLabels, fontFamily]);
 
   // Re-run layout when annotations change so marker positions are recalculated
   useEffect(() => {
